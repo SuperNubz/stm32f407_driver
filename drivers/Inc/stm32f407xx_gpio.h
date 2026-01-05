@@ -1,6 +1,30 @@
 #include <stdint.h>
 #include "stm32f407xx.h"
 
+#ifndef STM32F407XX_GPIO_H
+#define STM32F407XX_GPIO_H
+
+/*
+ * @GPIO_PIN_NUMBERS
+ * GPIO pin numbers
+ */
+#define GPIO_PIN_NO_0  				0
+#define GPIO_PIN_NO_1  				1
+#define GPIO_PIN_NO_2  				2
+#define GPIO_PIN_NO_3  				3
+#define GPIO_PIN_NO_4  				4
+#define GPIO_PIN_NO_5  				5
+#define GPIO_PIN_NO_6  				6
+#define GPIO_PIN_NO_7  				7
+#define GPIO_PIN_NO_8  				8
+#define GPIO_PIN_NO_9  				9
+#define GPIO_PIN_NO_10  			10
+#define GPIO_PIN_NO_11 				11
+#define GPIO_PIN_NO_12  			12
+#define GPIO_PIN_NO_13 				13
+#define GPIO_PIN_NO_14 				14
+#define GPIO_PIN_NO_15 				15
+
 /*
 * This is a Configuration structure for a GPIO pin
 */
@@ -87,3 +111,4 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber);
 void GPIO_IRQConfig(uint8_t IRQNumber, uint8_t IRQPriority, uint8_t En);
 void GPIO_IRQHandling(uint8_t PinNumber);
 
+#endif
