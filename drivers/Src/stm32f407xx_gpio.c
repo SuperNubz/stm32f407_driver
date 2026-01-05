@@ -60,9 +60,11 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     uint32_t temp = 0;
     if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <= GPIO_MODE_ANALOG){
         // Non-Interrupt Mode
-        temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode << (2  * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
-        pGPIOHandle->pGPIOx->MODER &= ~(0x03 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);    // Clear BitFields
-        pGPIOHandle->pGPIOx->MODER |= temp;                                                     // Set BitFields
+        temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+        // Clear BitFields for the pin (2 bits per pin)
+        pGPIOHandle->pGPIOx->MODER &= ~(0x03 << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+        // Set BitFields
+        pGPIOHandle->pGPIOx->MODER |= temp;
     } else {
         // Interrupt Mode.
     }
@@ -71,17 +73,23 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     
     //2 Configure Speed Here
     temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinSpeed << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+    // Clear then set speed (2 bits per pin)
+    pGPIOHandle->pGPIOx->OSPEEDR &= ~(0x03 << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
     pGPIOHandle->pGPIOx->OSPEEDR |= temp;
     temp = 0;
 
     //3 Configure pupd settings
     temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinPuPdControl << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+    // Clear then set pull-up/pull-down (2 bits per pin)
+    pGPIOHandle->pGPIOx->PUPDR &= ~(0x03 << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
     pGPIOHandle->pGPIOx->PUPDR |= temp;
     temp = 0;
 
     //4 Configure optype 
     temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinOPType << (pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
-    pGPIOHandle->pGPIOx->OTYPER;
+    // Clear then set output type (1 bit per pin)
+    pGPIOHandle->pGPIOx->OTYPER &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+    pGPIOHandle->pGPIOx->OTYPER |= temp;
     temp = 0;
 
     //5 Configure the alt functionality
