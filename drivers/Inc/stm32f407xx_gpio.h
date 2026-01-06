@@ -64,21 +64,30 @@ typedef enum {
 * GPIO Output Type 
 */
 typedef enum{
-
     GPIO_OPTYPE_PUSHPULL = 0,
     GPIO_OPTYPE_OPENDRAIN = 1,
+
 }GPIO_OutputType_t;
 
 /*
 * GPIO Output Type 
 */
 typedef enum{
-
     GPIO_OPSPEED_LOW = 0,
     GPIO_OPSPEED_MEDIUM = 1,
     GPIO_OPSPEED_HIGH = 2,
     GPIO_OPSPEED_VERYHIGH = 3,
+
 }GPIO_OutputSpeed_t;
+
+/*
+* GPIO pin pull up and pull down configuration
+*/
+typedef enum{
+	GPIO_NO_PUPD = 0,
+	GPIO_PIN_PU = 1,
+	GPIO_PIN_PD = 2,
+};
 
 /***********************************************
 * APIs supported by this driver
