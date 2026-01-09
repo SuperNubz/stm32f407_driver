@@ -70,7 +70,7 @@ typedef enum{
 }GPIO_OutputType_t;
 
 /*
-* GPIO Output Type 
+* GPIO Output Speed
 */
 typedef enum{
     GPIO_OPSPEED_LOW = 0,
@@ -87,7 +87,8 @@ typedef enum{
 	GPIO_NO_PUPD = 0,
 	GPIO_PIN_PU = 1,
 	GPIO_PIN_PD = 2,
-};
+
+}GPIO_PuPdCtrl_t;
 
 /***********************************************
 * APIs supported by this driver
@@ -110,8 +111,8 @@ void GPIO_DeInit(GPIO_RegDef_t *pGPIOx);
 */
 uint8_t GPIO_ReadFromInputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber);
 uint16_t GPIO_ReadFromInputPort(GPIO_RegDef_t *pGPIOx);
-void GPIO_WriteToOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber, uint8_t Val);
-void GPIO_WriteToOutputPort(GPIO_RegDef_t *pGPIOx, uint16_t Val);
+void GPIO_WriteToOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber, uint8_t Value);
+void GPIO_WriteToOutputPort(GPIO_RegDef_t *pGPIOx, uint16_t Vauel);
 void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber);
 
 /*
