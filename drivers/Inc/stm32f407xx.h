@@ -168,6 +168,33 @@ typedef struct
 } RCC_RegDef_t;
 
 /*
+* Peripheral Register Struct Definition for EXTI
+*/
+typedef struct{
+	volatile uint32_t IMR;
+	volatile uint32_t EMR;
+	volatile uint32_t RTSR;
+	volatile uint32_t FTSR;
+	volatile uint32_t SWIER;
+	volatile uint32_t PR;
+
+}EXTI_RegDef_t;
+
+/*
+* Peripheral Register Struct Definition for SYSCFG
+*/
+typedef struct{
+	volatile uint32_t MEMRMP;
+	volatile uint32_t PMC;
+	volatile uint32_t EXTICR[4];
+	uint32_t RESERVED1[2];				// Reserved 0x18 - 0x1C (?)
+	volatile uint32_t CMPCR;
+	uint32_t RESERVED2;					// Reserved 0x2C	(?)
+
+}SYSCFG_RegDef_t;
+
+
+/*
 * Macros for GPIO Peripherals
 */
 #define GPIOA  ((GPIO_RegDef_t*)GPIOA_BASEADDR)
@@ -186,6 +213,11 @@ typedef struct
 * Macro for RCC
 */
 #define RCC ((RCC_RegDef_t*)RCC_BASEADDR)
+
+/*
+* Macro for EXTI
+*/
+#define EXTI ((EXTI_RegDef_t*)EXTI_BASEADDR)
 
 /*
 * Macros for Enabling GPIOx peripheral clock
@@ -230,7 +262,7 @@ typedef struct
 /*
 * Macros for Enabling SYSCFG peripheral clock
 */
-#define SYSCFG_PCLK_EN()   (RCC->APB2ENR |= (1 << 6))
+#define SYSCFG_PCLK_EN()   (RCC->APB2ENR |= (1 << 14))
 
 /*
 * Macros for DISABLING GPIOx peripheral clock

@@ -71,6 +71,28 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
         pGPIOHandle->pGPIOx->MODER |= temp;
     } else {
         // Interrupt Mode.
+    	if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_FT){
+//    		configure the falling trigger selection register
+    		EXTI->FTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+//			clear the corresponding RTSR bit
+    		EXTI->RTSR &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+
+    	} else if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RT){
+//    		configure the rising trigger selection register
+    		EXTI->RTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+//			clear the corresponding FTSR bit
+    		EXTI->FTSR &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+    	} else if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RFT){
+//    		configure both the falling and rising trigger selection
+    		EXTI->FTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+//			clear the corresponding RTSR bit
+    		EXTI->RTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+    	}
+
+    	//2. configure the GPIO port selection in SYSCFG_EXTICR
+
+    	//3. enable the exti interrupt delivery using IMR
+    	EXTI->IMR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
     }
 
     temp = 0;
@@ -166,5 +188,13 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	pGPIOx->ODR = pGPIOx->ODR ^ (1 << PinNumber);
 }
 
+/*
+ * IRQ
+ */
+void GPIO_IRQConfig(uint8_t IRQNumber, uint8_t IRQPriority, uint8_t En){
+
+}
+
+void GPIO_IRQHandling(uint8_t PinNumber);
 
 #endif

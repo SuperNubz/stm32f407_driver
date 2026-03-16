@@ -56,7 +56,10 @@ typedef enum {
     GPIO_MODE_INPUT = 0,
     GPIO_MODE_OUTPUT = 1,
     GPIO_MODE_ALTFN = 2,
-    GPIO_MODE_ANALOG = 3
+    GPIO_MODE_ANALOG = 3,
+	GPIO_MODE_IT_FT = 4,
+	GPIO_MODE_IT_RT = 5,
+	GPIO_MODE_IT_RFT = 6,
 
 } GPIO_PinMode_t;
 
