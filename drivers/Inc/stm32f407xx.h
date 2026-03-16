@@ -210,6 +210,17 @@ typedef struct{
 #define GPIOK  ((GPIO_RegDef_t*)GPIOK_BASEADDR)
 
 /*
+ * returns port code for given GPIOx base address
+ */
+#define GPIO_BASEADDR_TO_CODE(x)		((x == GPIOA) ? 0: \
+										(x == GPIOB) ? 1: \
+										(x == GPIOC) ? 2: \
+										(x == GPIOD) ? 3: \
+										(x == GPIOE) ? 4: \
+										(x == GPIOF) ? 5: \
+										(x == GPIOG) ? 6: \
+										(x == GPIOH) ? 7: 0 )
+/*
 * Macro for RCC
 */
 #define RCC ((RCC_RegDef_t*)RCC_BASEADDR)
@@ -218,6 +229,11 @@ typedef struct{
 * Macro for EXTI
 */
 #define EXTI ((EXTI_RegDef_t*)EXTI_BASEADDR)
+
+/*
+* Macro for SYSCFG
+*/
+#define SYSCFG ((SYSCFG_RegDef_t*)SYSCFG_BASEADDR)
 
 /*
 * Macros for Enabling GPIOx peripheral clock

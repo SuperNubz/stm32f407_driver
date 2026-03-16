@@ -90,6 +90,11 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     	}
 
     	//2. configure the GPIO port selection in SYSCFG_EXTICR
+    	uint8_t EXTIx = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber / 4;
+    	uint8_t EXTIposx = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber % 4;
+    	uint8_t portcode = GPIO_BASEADDR_TO_CODE(pGPIOHandle->pGPIOx);
+    	SYSCFG_PCLK_EN();
+    	SYSCFG->EXTICR[EXTIx] |= portcode << (EXTIposx * 4);
 
     	//3. enable the exti interrupt delivery using IMR
     	EXTI->IMR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
