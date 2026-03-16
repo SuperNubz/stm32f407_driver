@@ -56,6 +56,10 @@ void GPIO_PeriClkCtrl(GPIO_RegDef_t *pGPIOx, uint8_t En){
     }
 } 
 
+/*
+* Init
+*/
+
 void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     uint32_t temp = 0;
     if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <= GPIO_MODE_ANALOG){
@@ -104,6 +108,9 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     }
 }
 
+/*
+* De-init
+*/
 void GPIO_DeInit(GPIO_RegDef_t *pGPIOx){
     if (pGPIOx == GPIOA) GPIOA_REG_RST();
     else if (pGPIOx == GPIOB) GPIOB_REG_RST();
@@ -119,6 +126,9 @@ void GPIO_DeInit(GPIO_RegDef_t *pGPIOx){
 
 }
 
+/*
+* Data read
+*/
 uint8_t GPIO_ReadFromInputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	uint8_t value;
 
@@ -134,6 +144,10 @@ uint16_t GPIO_ReadFromInputPort(GPIO_RegDef_t *pGPIOx){
 
 	return value;
 }
+
+/*
+* Data write
+*/
 
 void GPIO_WriteToOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber, uint8_t Value){
 	if(Value == 1){
