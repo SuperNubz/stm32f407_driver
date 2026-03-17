@@ -24,6 +24,29 @@
 #define AHB2_BASEADDR			0x50000000U
 
 /*
+ * NVIC - Processor Specific
+ */
+#define NVIC_ISER_BASEADDR		0xE000E100U
+#define NVIC_ICER_BASEADDR		0XE000E180U
+
+/*
+ * NVIC Register Struct
+ */
+typedef struct{
+	volatile uint32_t ISER[8];
+
+} NVIC_ISER_RegDef_t;
+
+typedef struct{
+	volatile uint32_t ICER[8];
+
+} NVIC_ICER_RegDef_t;
+
+#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)
+#define NVIC_ICER ((NVIC_ISER_RegDef_t*) NVIC_ICER_BASEADDR)
+
+
+/*
  * Base addresses of peripherals which are hanging on APB1 bus
 */
 #define TIM2_BASEADDR					(APB1_BASEADDR + 0x0000U)
@@ -109,6 +132,17 @@
 #define CRYP							(AHB2_BASEADDR + 0x60000)
 #define HASH							(AHB2_BASEADDR + 0x60400)
 #define RNG								(AHB2_BASEADDR + 0x60800)
+
+/*
+ * EXTI IRQ NUM
+ */
+#define IRQ_EXTI0						6
+#define IRQ_EXTI1						7
+#define IRQ_EXTI2						8
+#define IRQ_EXTI3						9
+#define IRQ_EXTI4						10
+#define IRQ_EXTI9_5						23
+#define IRQ_EXTI15_10					40
 
 /*
 *   Peripheral Registers Struct Definition for GPIO

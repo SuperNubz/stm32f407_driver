@@ -197,9 +197,32 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
  * IRQ
  */
 void GPIO_IRQConfig(uint8_t IRQNumber, uint8_t IRQPriority, uint8_t En){
+	// Processor Specific
+	uint8_t temp = IRQNumber % 32;
 
+	if(En == ENABLE){
+		if(IRQNumber <= 31 && IRQNumber >= 0){
+			// Program ISER0 Register
+			NVIC_ISER->ISER[0] |= (1 << temp);
+		} else if (IRQNumber > 31 && IRQNumber <= 63){
+			// Program ISER1 Register
+			NVIC_ISER->ISER[1] |= (1 << temp);
+		} else if (IRQNumber > 63 && IRQNumber <= 88){
+			NVIC_ISER->ISER[2] |= (1 << temp);
+		}
+	} else if (En == DISABLE){
+		if(IRQNumber <= 31 && IRQNumber >= 0){
+					// Program ICER0 Register
+		} else if (IRQNumber > 31 && IRQNumber <= 63){
+					// Program ICER1 Register
+		} else if (IRQNumber > 63 && IRQNumber <= 88){
+
+		}
+	}
 }
 
-void GPIO_IRQHandling(uint8_t PinNumber);
+void GPIO_IRQHandling(uint8_t PinNumber){
+
+}
 
 #endif
