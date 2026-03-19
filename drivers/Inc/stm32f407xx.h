@@ -28,6 +28,7 @@
  */
 #define NVIC_ISER_BASEADDR		0xE000E100U
 #define NVIC_ICER_BASEADDR		0XE000E180U
+#define NVIC_IPR_BASEADDR		0xE000E400U
 
 /*
  * NVIC Register Struct
@@ -42,9 +43,13 @@ typedef struct{
 
 } NVIC_ICER_RegDef_t;
 
-#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)
-#define NVIC_ICER ((NVIC_ISER_RegDef_t*) NVIC_ICER_BASEADDR)
+typedef struct{
+	volatile uint32_t IPR[59];
+} NVIC_IPR_RegDef_t;
 
+#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)
+#define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)
+#define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)
 
 /*
  * Base addresses of peripherals which are hanging on APB1 bus
