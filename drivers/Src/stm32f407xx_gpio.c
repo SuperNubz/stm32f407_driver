@@ -71,6 +71,33 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
         pGPIOHandle->pGPIOx->MODER |= temp;
     } else {
         // Interrupt Mode.
+    	if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_FT){
+//    		configure the falling trigger selection register
+    		EXTI->FTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+//			clear the corresponding RTSR bit
+    		EXTI->RTSR &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+
+    	} else if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RT){
+//    		configure the rising trigger selection register
+    		EXTI->RTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+//			clear the corresponding FTSR bit
+    		EXTI->FTSR &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+    	} else if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RFT){
+//    		configure both the falling and rising trigger selection
+    		EXTI->FTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+//			clear the corresponding RTSR bit
+    		EXTI->RTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+    	}
+
+    	//2. configure the GPIO port selection in SYSCFG_EXTICR
+    	uint8_t EXTIx = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber / 4;
+    	uint8_t EXTIposx = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber % 4;
+    	uint8_t portcode = GPIO_BASEADDR_TO_CODE(pGPIOHandle->pGPIOx);
+    	SYSCFG_PCLK_EN();
+    	SYSCFG->EXTICR[EXTIx] |= portcode << (EXTIposx * 4);
+
+    	//3. enable the exti interrupt delivery using IMR
+    	EXTI->IMR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
     }
 
     temp = 0;
@@ -166,5 +193,52 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	pGPIOx->ODR = pGPIOx->ODR ^ (1 << PinNumber);
 }
 
+/*
+ * IRQ
+ */
+void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
+	// Processor Specific
+	uint8_t temp = IRQNumber % 32;
+
+	if(En == ENABLE){
+		if(IRQNumber <= 31 && IRQNumber >= 0){
+			// Program ISER0 Register
+			NVIC_ISER->ISER[0] |= (1 << (IRQNumber % 32));
+		} else if (IRQNumber > 31 && IRQNumber <= 63){
+			// Program ISER1 Register
+			NVIC_ISER->ISER[1] |= (1 << temp);
+		} else if (IRQNumber > 63 && IRQNumber <= 88){
+			NVIC_ISER->ISER[2] |= (1 << temp);
+		}
+	} else if (En == DISABLE){
+		if(IRQNumber <= 31 && IRQNumber >= 0){
+					// Program ICER0 Register
+			NVIC_ICER->ICER[0] |= (1 << temp);
+		} else if (IRQNumber > 31 && IRQNumber <= 63){
+					// Program ICER1 Register
+			NVIC_ICER->ICER[1] |= (1 << temp);
+		} else if (IRQNumber > 63 && IRQNumber <= 88){
+			NVIC_ICER->ICER[2] |= (1 << temp);
+		}
+	}
+}
+
+void GPIO_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
+	uint8_t irqpos = IRQNumber / 4;
+	uint8_t bitpos = IRQNumber % 4;
+
+	uint8_t shift = (bitpos * 8) + 4;
+
+	NVIC_IPR->IPR[irqpos] |= IRQPriority << shift;
+}
+
+void GPIO_IRQHandling(uint8_t PinNumber){
+
+	if(EXTI->PR & (1 << PinNumber)){
+		// Clear the EXTI PR register
+		EXTI->PR |= (1 << PinNumber);
+	}
+
+}
 
 #endif

@@ -24,6 +24,34 @@
 #define AHB2_BASEADDR			0x50000000U
 
 /*
+ * NVIC - Processor Specific
+ */
+#define NVIC_ISER_BASEADDR		0xE000E100U
+#define NVIC_ICER_BASEADDR		0XE000E180U
+#define NVIC_IPR_BASEADDR		0xE000E400U
+
+/*
+ * NVIC Register Struct
+ */
+typedef struct{
+	volatile uint32_t ISER[8];
+
+} NVIC_ISER_RegDef_t;
+
+typedef struct{
+	volatile uint32_t ICER[8];
+
+} NVIC_ICER_RegDef_t;
+
+typedef struct{
+	volatile uint32_t IPR[59];
+} NVIC_IPR_RegDef_t;
+
+#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)
+#define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)
+#define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)
+
+/*
  * Base addresses of peripherals which are hanging on APB1 bus
 */
 #define TIM2_BASEADDR					(APB1_BASEADDR + 0x0000U)
@@ -111,6 +139,17 @@
 #define RNG								(AHB2_BASEADDR + 0x60800)
 
 /*
+ * EXTI IRQ NUM
+ */
+#define IRQ_EXTI0						6
+#define IRQ_EXTI1						7
+#define IRQ_EXTI2						8
+#define IRQ_EXTI3						9
+#define IRQ_EXTI4						10
+#define IRQ_EXTI9_5						23
+#define IRQ_EXTI15_10					40
+
+/*
 *   Peripheral Registers Struct Definition for GPIO
 */
 typedef struct 
@@ -168,6 +207,33 @@ typedef struct
 } RCC_RegDef_t;
 
 /*
+* Peripheral Register Struct Definition for EXTI
+*/
+typedef struct{
+	volatile uint32_t IMR;
+	volatile uint32_t EMR;
+	volatile uint32_t RTSR;
+	volatile uint32_t FTSR;
+	volatile uint32_t SWIER;
+	volatile uint32_t PR;
+
+}EXTI_RegDef_t;
+
+/*
+* Peripheral Register Struct Definition for SYSCFG
+*/
+typedef struct{
+	volatile uint32_t MEMRMP;
+	volatile uint32_t PMC;
+	volatile uint32_t EXTICR[4];
+	uint32_t RESERVED1[2];				// Reserved 0x18 - 0x1C (?)
+	volatile uint32_t CMPCR;
+	uint32_t RESERVED2;					// Reserved 0x2C	(?)
+
+}SYSCFG_RegDef_t;
+
+
+/*
 * Macros for GPIO Peripherals
 */
 #define GPIOA  ((GPIO_RegDef_t*)GPIOA_BASEADDR)
@@ -183,9 +249,30 @@ typedef struct
 #define GPIOK  ((GPIO_RegDef_t*)GPIOK_BASEADDR)
 
 /*
+ * returns port code for given GPIOx base address
+ */
+#define GPIO_BASEADDR_TO_CODE(x)		((x == GPIOA) ? 0: \
+										(x == GPIOB) ? 1: \
+										(x == GPIOC) ? 2: \
+										(x == GPIOD) ? 3: \
+										(x == GPIOE) ? 4: \
+										(x == GPIOF) ? 5: \
+										(x == GPIOG) ? 6: \
+										(x == GPIOH) ? 7: 0 )
+/*
 * Macro for RCC
 */
 #define RCC ((RCC_RegDef_t*)RCC_BASEADDR)
+
+/*
+* Macro for EXTI
+*/
+#define EXTI ((EXTI_RegDef_t*)EXTI_BASEADDR)
+
+/*
+* Macro for SYSCFG
+*/
+#define SYSCFG ((SYSCFG_RegDef_t*)SYSCFG_BASEADDR)
 
 /*
 * Macros for Enabling GPIOx peripheral clock
@@ -230,7 +317,7 @@ typedef struct
 /*
 * Macros for Enabling SYSCFG peripheral clock
 */
-#define SYSCFG_PCLK_EN()   (RCC->APB2ENR |= (1 << 6))
+#define SYSCFG_PCLK_EN()   (RCC->APB2ENR |= (1 << 14))
 
 /*
 * Macros for DISABLING GPIOx peripheral clock

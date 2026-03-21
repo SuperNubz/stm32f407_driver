@@ -56,7 +56,10 @@ typedef enum {
     GPIO_MODE_INPUT = 0,
     GPIO_MODE_OUTPUT = 1,
     GPIO_MODE_ALTFN = 2,
-    GPIO_MODE_ANALOG = 3
+    GPIO_MODE_ANALOG = 3,
+	GPIO_MODE_IT_FT = 4,
+	GPIO_MODE_IT_RT = 5,
+	GPIO_MODE_IT_RFT = 6,
 
 } GPIO_PinMode_t;
 
@@ -118,7 +121,7 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber);
 /*
 * IRQ Configuration and ISR handling
 */
-void GPIO_IRQConfig(uint8_t IRQNumber, uint8_t IRQPriority, uint8_t En);
-void GPIO_IRQHandling(uint8_t PinNumber);
+void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En);
+void GPIO_IRQInterruptHandling(uint8_t PinNumber, uint8_t IRQPriority);
 
 #endif
