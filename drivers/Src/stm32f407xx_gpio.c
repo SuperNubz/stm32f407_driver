@@ -4,6 +4,22 @@
 #include "stm32f407xx_gpio.h"
 #include <stdint.h>
 
+
+/*
+ * [func]			-	GPIO_PeriClkCtrl
+ *
+ * [desc]			-	Enables or disables peripheral clock of a given GPIO port
+ *
+ * param[in]		-	Base address of the gpio peripheral
+ * param[in]		-	Enable(0) or Disable(1)
+ *
+ * [return]			-	None
+ *
+ *
+ * [note]			- Refer to Macros for GPIO Peripherals in the corresponding header file
+ *
+ */
+
 void GPIO_PeriClkCtrl(GPIO_RegDef_t *pGPIOx, uint8_t En){
     if (En == ENABLE){
         if (pGPIOx  == GPIOA){
@@ -60,6 +76,21 @@ void GPIO_PeriClkCtrl(GPIO_RegDef_t *pGPIOx, uint8_t En){
 * Init
 */
 
+/*
+ * [func]				-	GPIO_Init
+ *
+ * [desc]				- 	Initializes GPIO Pin
+ *
+ * param[in]]			-	Handle structure for GPIO
+ * param[in]]
+ * param[in]]
+ *
+ * [return]				- 	None
+ *
+ *
+ * [note]				- Refer to the GPIO_Handle_t handle structure in the header file
+ *
+ */
 void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     uint32_t temp = 0;
     if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <= GPIO_MODE_ANALOG){
@@ -138,6 +169,19 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
 /*
 * De-init
 */
+/*
+ * [func]				-	GPIO_DeInit
+ *
+ * [desc]				-	resets the GPIO by resetting the AHB1 Reset register
+ *
+ * param[in]]			- 	Base address of the GPIO peripheral
+ *
+ * [return]				-	None
+ *
+ *
+ * [note]
+ *
+ */
 void GPIO_DeInit(GPIO_RegDef_t *pGPIOx){
     if (pGPIOx == GPIOA) GPIOA_REG_RST();
     else if (pGPIOx == GPIOB) GPIOB_REG_RST();
@@ -156,6 +200,22 @@ void GPIO_DeInit(GPIO_RegDef_t *pGPIOx){
 /*
 * Data read
 */
+
+/*
+ * [func]				-	GPIO_ReadFromInputPin
+ *
+ * [desc]				-	Reads data from GPIO Pin
+ *
+ * param[in]]			- 	Base address of the GPIO peripheral
+ * param[in]]			- 	Pin number
+ * param[in]]
+ *
+ * [return]				- 	value from the input pin
+ *
+ *
+ * [note]
+ *
+ */
 uint8_t GPIO_ReadFromInputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	uint8_t value;
 
@@ -164,6 +224,20 @@ uint8_t GPIO_ReadFromInputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	return value;
 }
 
+/*
+ * [func]				-	GPIO_ReadFromInputPort
+ *
+ * [desc]				-	Reads data from GPIO Port
+ *
+ * param[in]]			- 	Base address of the GPIO peripheral
+ * param[in]]
+ *
+ * [return]				- 	value from the input port
+ *
+ *
+ * [note]
+ *
+ */
 uint16_t GPIO_ReadFromInputPort(GPIO_RegDef_t *pGPIOx){
 	uint16_t value;
 
@@ -176,6 +250,21 @@ uint16_t GPIO_ReadFromInputPort(GPIO_RegDef_t *pGPIOx){
 * Data write
 */
 
+/*
+ * [func]				-	GPIO_WriteToOutputPin
+ *
+ * [desc]				-	Writes data to GPIO Pin if configured as output
+ *
+ * param[in]]			- 	Base address of the GPIO peripheral
+ * param[in]]			- 	Pin number
+ * param[in]]			- 	value to be written
+ *
+ * [return]				- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void GPIO_WriteToOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber, uint8_t Value){
 	if(Value == 1){
 		pGPIOx->ODR |= (1 << PinNumber);
@@ -185,16 +274,60 @@ void GPIO_WriteToOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber, uint8_t Val
 	pGPIOx ->ODR |= (1 << PinNumber);
 }
 
+/*
+ * [func]				-	GPIO_WriteToOutputPort
+ *
+ * [desc]				-	Writes data to GPIO Pin if configured as output
+ *
+ * param[in]]			- 	Base address of the GPIO peripheral
+ * param[in]]			- 	value to be written
+ *
+ * [return]				- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void GPIO_WriteToOutputPort(GPIO_RegDef_t *pGPIOx, uint16_t Value){
 	pGPIOx->ODR = Value;
 }
 
+/*
+ * [func]				-	GPIO_ToggleOutputPin
+ *
+ * [desc]				- 	Toggles output pin (On and off)
+ *
+ * param[in]]			-	Base address of the GPIO Peripheral
+ * param[in]]			-	Pin number to toggle
+ * param[in]]
+ *
+ * [return]				-	none
+ *
+ *
+ * [note]
+ *
+ */
 void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	pGPIOx->ODR = pGPIOx->ODR ^ (1 << PinNumber);
 }
 
 /*
  * IRQ
+ */
+
+/*
+ * [func]				-	GPIO_IRQInterruptConfig
+ *
+ * [desc]				-	Enable or disables interrupt on ARM Cortex M4 Processor
+ *
+ * param[in]]			-	IRQNumber corresponding to EXTI line
+ * param[in]]			-	Enable or Disable (0, 1)
+ *
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
  */
 void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
 	// Processor Specific
@@ -223,6 +356,21 @@ void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
 	}
 }
 
+/*
+ * [func]					-	GPIO_IRQInterruptHandling
+ *
+ * [desc]					-	Sets the priority of the Interrupt
+ *
+ * param[in]]				-	interrupt priority
+ * param[in]]				-	IRQ Number corresponding to EXTI line
+ * param[in]]
+ *
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void GPIO_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
 	uint8_t irqpos = IRQNumber / 4;
 	uint8_t bitpos = IRQNumber % 4;
@@ -232,6 +380,19 @@ void GPIO_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
 	NVIC_IPR->IPR[irqpos] |= IRQPriority << shift;
 }
 
+/*
+ * [func]					-	GPIO_IRQHandling
+ *
+ * [desc]					- 	clears pending flags
+ *
+ * param[in]]				-	Pin number
+
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void GPIO_IRQHandling(uint8_t PinNumber){
 
 	if(EXTI->PR & (1 << PinNumber)){
