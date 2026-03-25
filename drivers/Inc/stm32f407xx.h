@@ -26,30 +26,37 @@
 /*
  * NVIC - Processor Specific
  */
-#define NVIC_ISER_BASEADDR		0xE000E100U
-#define NVIC_ICER_BASEADDR		0XE000E180U
-#define NVIC_IPR_BASEADDR		0xE000E400U
+#define NVIC_ISER_BASEADDR		0xE000E100U								// Base address of Interrupt set-enable Register
+#define NVIC_ICER_BASEADDR		0XE000E180U								// Base address of Interrupt Clear-enable Register
+#define NVIC_IPR_BASEADDR		0xE000E400U								// Base address of Interrupt Priority Register
 
 /*
- * NVIC Register Struct
+ * NVIC Interrupt Set-enable Register Struct
  */
 typedef struct{
 	volatile uint32_t ISER[8];
 
 } NVIC_ISER_RegDef_t;
 
+/*
+ * NVIC Interrupt Clear-enable Register Struct
+ */
 typedef struct{
 	volatile uint32_t ICER[8];
 
 } NVIC_ICER_RegDef_t;
 
+
+/*
+ * NVIC Interrupt Priority Register Struct
+ */
 typedef struct{
 	volatile uint32_t IPR[59];
 } NVIC_IPR_RegDef_t;
 
-#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)
-#define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)
-#define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)
+#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)				// Interrupt Set-enable Registers
+#define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)				// Interrupt Clear-enable Registers
+#define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)					// Interrupt Priority Register
 
 /*
  * Base addresses of peripherals which are hanging on APB1 bus
@@ -139,7 +146,7 @@ typedef struct{
 #define RNG								(AHB2_BASEADDR + 0x60800)
 
 /*
- * EXTI IRQ NUM
+ * IRQ Number assigned to EXTIn
  */
 #define IRQ_EXTI0						6
 #define IRQ_EXTI1						7
