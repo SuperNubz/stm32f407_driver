@@ -17,6 +17,8 @@ int main(void){
 	// Button
 	GPIO_Handle_t btn;
 	btn.pGPIOx = GPIOA;
+	btn.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_INPUT;
+	btn.GPIO_PinConfig.GPIO_PinNumber =
 
 
 	// LED
