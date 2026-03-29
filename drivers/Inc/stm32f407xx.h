@@ -24,11 +24,29 @@
 #define AHB2_BASEADDR			0x50000000U
 
 /*
+ * SysTick - Processor Specific
+ */
+#define SYSTICK_BASEADDR		0xE000E010
+
+/*
  * NVIC - Processor Specific
  */
 #define NVIC_ISER_BASEADDR		0xE000E100U								// Base address of Interrupt set-enable Register
 #define NVIC_ICER_BASEADDR		0XE000E180U								// Base address of Interrupt Clear-enable Register
 #define NVIC_IPR_BASEADDR		0xE000E400U								// Base address of Interrupt Priority Register
+
+
+/*
+ * Systick Register Struct
+ */
+typedef struct {
+	volatile uint32_t CSR;
+	volatile uint32_t RVR;
+	volatile uint32_t CVR;
+	volatile uint32_t CALIB;
+}SYSTICK_RegDef_t ;
+
+#define (SYSTICK_RegDef_t* SYSTICK_BASEADDR)
 
 /*
  * NVIC Interrupt Set-enable Register Struct

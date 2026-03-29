@@ -12,6 +12,11 @@ void delay(void){
 	for(uint32_t i = 0; i < 500000; i++);
 }
 
+void systick_delay_ms(int delay){
+	SYST_CSR_BASEADDR |= (1 << 2);
+
+}
+
 int main(void){
 
 	// Button
