@@ -402,4 +402,44 @@ void GPIO_IRQHandling(uint8_t PinNumber){
 
 }
 
+/*
+ * [func]					-	GPIO_IRQHandling
+ *
+ * [desc]					- 	clears pending flags
+ *
+ * param[in]]				-	Pin number
+
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
+void SysTick_Init(void){
+	SysTick->CSR |= (1 << 2);	// Selects the processor clock
+	SysTick->CSR |= (1 << 1);
+	SysTick->CSR |= (1 << 0);
+}
+
+/*
+ * [func]					-	GPIO_IRQHandling
+ *
+ * [desc]					- 	clears pending flags
+ *
+ * param[in]]				-	Pin number
+
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
+void delay_ms(uint8_t millis){
+	uint8_t clk = 16000000;
+	uint32_t reload = ((clk/1000) * millis) - 1;
+	SysTick->CVR = reload; 		// Not Sure
+
+//	Might then want to handle interrupt;
+}
+
 #endif

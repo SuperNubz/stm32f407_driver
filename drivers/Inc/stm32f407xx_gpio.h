@@ -124,4 +124,7 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber);
 void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En);
 void GPIO_IRQInterruptHandling(uint8_t PinNumber, uint8_t IRQPriority);
 
+void SysTick_Init(void);
+void delay_ms(uint8_t millis);
+
 #endif

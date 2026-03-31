@@ -26,7 +26,7 @@
 /*
  * SysTick - Processor Specific
  */
-#define SYSTICK_BASEADDR		0xE000E010
+#define SYSTICK_BASEADDR		0xE000E010U
 
 /*
  * NVIC - Processor Specific
@@ -44,9 +44,9 @@ typedef struct {
 	volatile uint32_t RVR;
 	volatile uint32_t CVR;
 	volatile uint32_t CALIB;
-}SYSTICK_RegDef_t ;
+} SYSTICK_RegDef_t;
 
-#define (SYSTICK_RegDef_t* SYSTICK_BASEADDR)
+
 
 /*
  * NVIC Interrupt Set-enable Register Struct
@@ -75,6 +75,8 @@ typedef struct{
 #define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)				// Interrupt Set-enable Registers
 #define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)				// Interrupt Clear-enable Registers
 #define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)					// Interrupt Priority Register
+
+#define SysTick ((SYSTICK_RegDef_t*) SYSTICK_BASEADDR)
 
 /*
  * Base addresses of peripherals which are hanging on APB1 bus
