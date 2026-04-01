@@ -35,6 +35,14 @@ int main(void){
 //	led.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_PIN_PU;
 ////	led.GPIO_PinConfig.
 //
+	//	// LED
+	//	GPIO_Handle_t led;
+	//	led.pGPIOx = GPIOD;
+	//	led.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUTPUT;
+	//	led.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
+	//	led.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_PUSHPULL;
+	//	led.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_PIN_PU;
+	////	led.GPIO_PinConfig.
 //	GPIO_PeriClkCtrl(GPIOD, ENABLE);
 //
 //	GPIO_Init(&led);
