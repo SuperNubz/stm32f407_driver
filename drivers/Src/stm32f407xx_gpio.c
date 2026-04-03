@@ -417,7 +417,7 @@ void GPIO_IRQHandling(uint8_t PinNumber){
  */
 void SysTick_Init(void){
 	SysTick->CSR |= (1 << 2);	// Selects the processor clock
-	SysTick->CSR |= (1 << 1);
+//	SysTick->CSR |= (1 << 1);
 	SysTick->CSR |= (1 << 0);
 }
 
@@ -435,11 +435,14 @@ void SysTick_Init(void){
  *
  */
 void delay_ms(uint8_t millis){
-	uint8_t clk = 16000000;
+	uint32_t clk = 16000000;
 	uint32_t reload = ((clk/1000) * millis) - 1;
-	SysTick->CVR = reload; 		// Not Sure
+	SysTick->RVR = reload; 		// Not Sure
+
+	while(!(SysTick->CSR & (1 << 16))){
 
 //	Might then want to handle interrupt;
+	}
 }
 
 #endif
