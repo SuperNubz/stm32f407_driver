@@ -403,11 +403,11 @@ void GPIO_IRQHandling(uint8_t PinNumber){
 }
 
 /*
- * [func]					-	GPIO_IRQHandling
+ * [func]					-	delay_ms
  *
- * [desc]					- 	clears pending flags
+ * [desc]					- 	Used for blocking delay
  *
- * param[in]]				-	Pin number
+ * param[in]]				-	millis - number of milliseconds
 
  * [return]					- 	none
  *
@@ -415,36 +415,6 @@ void GPIO_IRQHandling(uint8_t PinNumber){
  * [note]
  *
  */
-void SysTick_Init(void){
-	SysTick->CSR |= (1 << 2);	// Selects the processor clock
-//	SysTick->CSR |= (1 << 1);
-	SysTick->CSR |= (1 << 0);
-}
-
-/*
- * [func]					-	GPIO_IRQHandling
- *
- * [desc]					- 	clears pending flags
- *
- * param[in]]				-	Pin number
-
- * [return]					- 	none
- *
- *
- * [note]
- *
- */
-//void delay_ms(uint8_t millis){
-//	uint32_t clk = 16000000;
-//	uint32_t reload = ((clk/1000) * millis) - 1;
-//	SysTick->RVR = reload; 		// Not Sure
-//
-//	while(!(SysTick->CSR & (1 << 16))){
-//
-////	Might then want to handle interrupt;
-//	}
-//}
-
 void delay_ms(uint32_t millis){
 
 
@@ -452,13 +422,39 @@ void delay_ms(uint32_t millis){
 		uint32_t clk = 16000000;
 		uint32_t reload = (clk / 1000) - 1;
 
-		SysTick->CVR |= (1 << 0);		// Clears the field to 0
+		SysTick->CSR |= (1 << 2);	// Selects the processor clock
+		SysTick->CSR |= (1 << 0);
+
 		SysTick->RVR = reload;
+		SysTick->CVR |= (1 << 0);		// Clears the field to 0
+
 
 		while(!(SysTick->CSR & (1 << 16)));
 
-//		SysTick->CSR &= ~(1<<0);
+		SysTick->CSR &= ~(1<<0);
 	}
+}
+
+/*
+ * [func]					-	SysTick_NonBlocking_Init
+ *
+ * [desc]					- 	Initializes processor clock for non-blocking delays
+ *
+ * param[in]]				-	none
+
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
+void SysTick_NonBlocking_Init(void){
+	 SysTick->RVR = (16000000 / 1000) - 1; // 1 ms
+	    SysTick->CVR = 0;
+
+	    SysTick->CSR = (1 << 2) |  // clock source
+	                   (1 << 1) |  // interrupt enable
+	                   (1 << 0);   // enable
 }
 
 
