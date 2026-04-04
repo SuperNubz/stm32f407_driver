@@ -402,4 +402,61 @@ void GPIO_IRQHandling(uint8_t PinNumber){
 
 }
 
+/*
+ * [func]					-	delay_ms
+ *
+ * [desc]					- 	Used for blocking delay
+ *
+ * param[in]]				-	millis - number of milliseconds
+
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
+void delay_ms(uint32_t millis){
+
+
+	for(uint32_t i = 0; i < millis; i++){
+		uint32_t clk = 16000000;
+		uint32_t reload = (clk / 1000) - 1;
+
+		SysTick->CSR |= (1 << 2);	// Selects the processor clock
+		SysTick->CSR |= (1 << 0);
+
+		SysTick->RVR = reload;
+		SysTick->CVR |= (1 << 0);		// Clears the field to 0
+
+
+		while(!(SysTick->CSR & (1 << 16)));
+
+		SysTick->CSR &= ~(1<<0);
+	}
+}
+
+/*
+ * [func]					-	SysTick_NonBlocking_Init
+ *
+ * [desc]					- 	Initializes processor clock for non-blocking delays
+ *
+ * param[in]]				-	none
+
+ * [return]					- 	none
+ *
+ *
+ * [note]
+ *
+ */
+void SysTick_NonBlocking_Init(void){
+	 SysTick->RVR = (16000000 / 1000) - 1; // 1 ms
+	    SysTick->CVR = 0;
+
+	    SysTick->CSR = (1 << 2) |  // clock source
+	                   (1 << 1) |  // interrupt enable
+	                   (1 << 0);   // enable
+}
+
+
+
 #endif
