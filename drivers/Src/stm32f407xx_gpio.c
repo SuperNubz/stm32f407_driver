@@ -434,15 +434,33 @@ void SysTick_Init(void){
  * [note]
  *
  */
-void delay_ms(uint8_t millis){
-	uint32_t clk = 16000000;
-	uint32_t reload = ((clk/1000) * millis) - 1;
-	SysTick->RVR = reload; 		// Not Sure
+//void delay_ms(uint8_t millis){
+//	uint32_t clk = 16000000;
+//	uint32_t reload = ((clk/1000) * millis) - 1;
+//	SysTick->RVR = reload; 		// Not Sure
+//
+//	while(!(SysTick->CSR & (1 << 16))){
+//
+////	Might then want to handle interrupt;
+//	}
+//}
 
-	while(!(SysTick->CSR & (1 << 16))){
+void delay_ms(uint32_t millis){
 
-//	Might then want to handle interrupt;
+
+	for(uint32_t i = 0; i < millis; i++){
+		uint32_t clk = 16000000;
+		uint32_t reload = (clk / 1000) - 1;
+
+		SysTick->CVR |= (1 << 0);		// Clears the field to 0
+		SysTick->RVR = reload;
+
+		while(!(SysTick->CSR & (1 << 16)));
+
+//		SysTick->CSR &= ~(1<<0);
 	}
 }
+
+
 
 #endif

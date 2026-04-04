@@ -125,6 +125,6 @@ void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En);
 void GPIO_IRQInterruptHandling(uint8_t PinNumber, uint8_t IRQPriority);
 
 void SysTick_Init(void);
-void delay_ms(uint8_t millis);
+void delay_ms(uint32_t millis);
 
 #endif

@@ -44,7 +44,7 @@ int main(void){
 	SysTick_Init();
 	while(1){
 		GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
-		delay_ms(1000);
+		delay_ms(2000);
 	}
 
 	return 0;
