@@ -1,78 +1,60 @@
-/*
- * debounce.c
- *
- *  Created on: Apr 6, 2026
- *      Author: preus
- */
-
-#include "stm32f407xx.h"
 #include <stdint.h>
+#include "stm32f407xx.h"
 
-volatile uint8_t btn_state = 0;
-volatile uint8_t state_cnt = 0;
 volatile uint32_t ms = 0;
 
-void EXTI0_IRQHandler(void){
-	GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
-	if(btn_state == 0){
-		btn_state = 1;
-	} else if(btn_state == 1){
-		btn_state = 0;
-	}
-	GPIO_IRQHandling(GPIO_PIN_NO_0);
-}
-
 void SysTick_Handler(void){
-	ms++;
+    ms++;
 }
 
-int main(void){
+int main(void)
+{
+    // Button (PA0)
+    GPIO_Handle_t btn;
+    btn.pGPIOx = GPIOA;
+    btn.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_INPUT;
+    btn.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_0;
+    btn.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
+    GPIO_PeriClkCtrl(GPIOA, ENABLE);
+    GPIO_Init(&btn);
 
-//	User Button
-	GPIO_Handle_t btn;
-	btn.pGPIOx = GPIOA;
-	btn.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_IT_RT;
-	btn.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_0;
-	btn.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_PUSHPULL;
-	btn.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
+    // LED (PD12)
+    GPIO_Handle_t led;
+    led.pGPIOx = GPIOD;
+    led.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUTPUT;
+    led.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
+    led.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_PUSHPULL;
+    led.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
+    GPIO_PeriClkCtrl(GPIOD, ENABLE);
+    GPIO_Init(&led);
 
+    SysTick_NonBlocking_Init();
 
-	// Onboard LED
-	GPIO_Handle_t led;
-	led.pGPIOx = GPIOD;
-	led.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUTPUT;
-	led.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
-	led.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_PUSHPULL;
-	led.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_PIN_PU;
+    uint8_t btn_state = 0;
+    uint32_t state_change_time;
 
+    uint8_t last_state = 0;
 
-	GPIO_PeriClkCtrl(GPIOD, ENABLE);
+    while(1)
+    {
+    	uint8_t curr_btn_state = GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0);
 
-	GPIO_Init(&led);
-	GPIO_Init(&btn);
+    	if(curr_btn_state != btn_state){
+    		state_change_time = ms;
+    		btn_state = curr_btn_state;
+    	}
 
-//	GPIO_IRQInterruptConfig(6, ENABLE);
+    	if(ms - state_change_time >= 100){
 
-	SysTick_NonBlocking_Init();
+    		if(btn_state != last_state){
+    			last_state = btn_state;
 
-	volatile uint32_t curr_ms = ms;
-	volatile uint32_t prev_ms = 0;
-
-	while(1){
-//		GPIO_IRQInterruptConfig(6, ENABLE);
-		if(btn_state == 1){
-//			GPIO_IRQInterruptConfig(6, DISABLE);
-			if(curr_ms - prev_ms >= 100){
-				if(btn_state == 1){
-					btn_state = 1;
-				} else if (btn_state == 0){
-					btn_state = 0;
-				}
-			prev_ms = curr_ms;
-			curr_ms = ms;
-			}
-		}
-	}
-
-	return 0;
+    			if(btn_state == 1)
+    				GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
+    		}
+    	}
+    }
 }
+
+
+
