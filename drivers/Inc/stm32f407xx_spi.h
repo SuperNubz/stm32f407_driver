@@ -37,4 +37,33 @@ typedef struct {
 } SPI_Handle_t;
 
 
+/************************************************************************
+ * 																		*
+ * 									APIs								*
+ * 																		*
+ ************************************************************************/
+
+/*
+ * Peripheral Clock Setup
+ */
+void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En);
+
+
+/*
+ * Init and de-init
+ */
+
+void SPI_Init(SPI_Handle_t *pSPIHandle);
+void SPI_DeInit(SPI_RegDef_t *pSPIx);
+
+/*
+ * Data send and Receive
+ */
+
+
+
+/*
+ * IRQ Configuration and ISR handling
+ */
+
 #endif /* STM32F407XX_SPI_H_ */

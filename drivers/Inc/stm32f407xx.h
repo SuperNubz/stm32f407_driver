@@ -207,7 +207,7 @@ typedef struct{
 	volatile uint32_t TXCRCR;
 	volatile uint32_t I2SCFGR;
 	volatile uint32_t I2SPR;
-} SPI_Regdef_t;
+} SPI_RegDef_t;
 
 /*
 * Peripheral Register Struct Definition for RCC
@@ -320,8 +320,8 @@ typedef struct{
  * SPI Peripheral Definition
  */
 #define SPI1 ((SPI_RegDef_t*)SPI1_BASEADDR)
-#define SPI2 ((SPI_RegDef_t*)SPI2_BASEADDR)
-#define SPI3 ((SPI_RegDef_t*)SPI3_BASEADDR)
+#define SPI2 ((SPI_RegDef_t*)SPI2_I2S2_BASEADDR)
+#define SPI3 ((SPI_RegDef_t*)SPI3_I2S3_BASEADDR)
 #define SPI4 ((SPI_RegDef_t*)SPI4_BASEADDR)
 #define SPI5 ((SPI_RegDef_t*)SPI5_BASEADDR)
 #define SPI6 ((SPI_RegDef_t*)SPI6_BASEADDR)
