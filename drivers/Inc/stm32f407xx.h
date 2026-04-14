@@ -276,7 +276,7 @@ typedef struct{
 
 
 /*
-* Macros for GPIO Peripherals
+* GPIO Peripheral Definitioni
 */
 #define GPIOA  ((GPIO_RegDef_t*)GPIOA_BASEADDR)
 #define GPIOB  ((GPIO_RegDef_t*)GPIOB_BASEADDR)
@@ -302,19 +302,27 @@ typedef struct{
 										(x == GPIOG) ? 6: \
 										(x == GPIOH) ? 7: 0 )
 /*
-* Macro for RCC
+* RCC Peripheral Definition
 */
 #define RCC ((RCC_RegDef_t*)RCC_BASEADDR)
 
 /*
-* Macro for EXTI
+* EXTI Peripheral Definition
 */
 #define EXTI ((EXTI_RegDef_t*)EXTI_BASEADDR)
 
 /*
-* Macro for SYSCFG
+* SYSCFG Peripheral Definition
 */
 #define SYSCFG ((SYSCFG_RegDef_t*)SYSCFG_BASEADDR)
+
+/*
+ * SPI Peripheral Definition
+ */
+#define SPI1 ((SPI_RegDef_t*)SPI1_BASEADDR)
+#define SPI2 ((SPI_RegDef_t*)SPI2_BASEADDR)
+#define SPI3 ((SPI_RegDef_t*)SPI3_BASEADDR)
+#define SPI4 ((SPI_RegDef_t*)SPI4_BASEADDR)
 
 /*
 * Macros for ENABLING GPIOx peripheral clock
