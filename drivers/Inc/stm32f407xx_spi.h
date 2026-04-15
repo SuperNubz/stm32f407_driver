@@ -59,7 +59,8 @@ void SPI_DeInit(SPI_RegDef_t *pSPIx);
 /*
  * Data send and Receive
  */
-
+void SPI_TransmitData(SPI_RegDef_t *pSPIx, uint8_t Data);
+uint8_t SPI_ReceiveData();
 
 
 /*
