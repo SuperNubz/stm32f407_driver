@@ -54,3 +54,12 @@ void SPI_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
 		}
 	}
 }
+
+void SPI_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
+	uint8_t irqpos = IRQNumber / 4;
+	uint8_t bitpos = IRQNumber % 4;
+
+	uint8_t shift = (bitpos * 8) + 4;
+
+	NVIC_IPR->IPR[irqpos] |= IRQPriority << shift;
+}
