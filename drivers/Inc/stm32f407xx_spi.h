@@ -11,14 +11,13 @@
 #ifndef STM32F407XX_SPI_H_
 #define STM32F407XX_SPI_H_
 
-
 /*
  * Configuration structure for SPIx peripheral
  */
 typedef struct{
-	uint8_t SPI_DeviceMode;
-	uint8_t	SPI_BusConfig;
-	uint8_t SPI_SclkSpeed;
+	uint8_t SPI_DeviceMode;							// Device is Master or Slave
+	uint8_t	SPI_BusConfig;							// Full Duplex, Half Duplex or Simplex(Transmit or Receive only)
+	uint8_t SPI_SclkSpeed;							// fpCLK/2, /4, /8, /16, /32, /64, /128/ 256
 	uint8_t SPI_DFF;
 	uint8_t SPI_CPOL;
 	uint8_t SPI_CPHA;
@@ -26,6 +25,46 @@ typedef struct{
 
 
 } SPI_Config_t;
+
+
+/*
+ * @SPI_DeviceMode Macros
+ */
+#define SPI_DEVMODE_MASTER     1
+#define SPI_DEVMODE_SLAVE      0
+
+/*
+ * @SPI_BusConfig Macros
+ */
+#define SPI_FULL_DUPLEX     1
+#define SPI_HALF_DUPLEX     2
+#define SPI_SIMPLEX_TX    3
+#define SPI_SIMPLEX_RX    4
+
+/*
+ * @SPI_SclkSpeed Macros
+ */
+#define SPI_CLK_DIV2     			0
+#define SPI_CLK_DIV4     			1
+#define SPI_CLK_DIV8     			2
+#define SPI_CLK_DIV16    			3
+#define SPI_CLK_DIV32     			4
+#define SPI_CLK_DIV64     			5
+#define SPI_CLK_DIV128     			6
+#define SPI_CLK_DIV256     			7
+
+
+/*
+ * @SPI_CPOL Macros
+ */
+#define CPOL_HIGH     1
+#define CPOL_LOW      0
+
+/*
+ * @SPI_CPHA Macros
+ */
+#define CPHA_FIRSTCLK     0
+#define CPHA_SECONDCLK      1
 
 
 /*
@@ -59,12 +98,22 @@ void SPI_DeInit(SPI_RegDef_t *pSPIx);
 /*
  * Data send and Receive
  */
-void SPI_TransmitData(SPI_RegDef_t *pSPIx, uint8_t Data);
-uint8_t SPI_ReceiveData();
+void SPI_TransmitData(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len);
+uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len);
 
 
 /*
  * IRQ Configuration and ISR handling
  */
+void SPI_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En);
+void SPI_IRQInterruptHandling(uint8_t PinNumber, uint8_t IRQPriority);
+void SPI_IRQHandling(SPI_Handle_t *pHandle);
+
+
+/*
+ * Other Peripheral Controls API
+ */
+
+
 
 #endif /* STM32F407XX_SPI_H_ */

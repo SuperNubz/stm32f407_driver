@@ -9,7 +9,6 @@
 #include "stm32f407xx_spi.h"
 
 
-
 void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE){
 		if(pSPIx == SPI1) SPI1_PCLK_EN();
@@ -25,6 +24,20 @@ void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 		else if (pSPIx == SPI5) SPI4_PCLK_DIS();
 		else if (pSPIx == SPI5) SPI5_PCLK_DIS();
 		else if (pSPIx == SPI6) SPI6_PCLK_DIS();
+	}
+}
+
+void SPI_Init(SPI_Handle_t *pSPIHandle){
+	if (pSPIHandle->SPIConfig.SPI_CPOL == ENABLE){
+		pSPIHandle->pSPIx->CR1 |= (1 << 1);
+	} else if (pSPIHandle->SPIConfig.SPI_CPOL == DISABLE){
+		pSPIHandle->pSPIx->CR1 &= ~(1 << 1);
+	}
+
+	if (pSPIHandle->SPIConfig.SPI_CPHA == ENABLE){
+		pSPIHandle->pSPIx->CR1 |= (1 << 0);
+	} else if (pSPIHandle->SPIConfig.SPI_CPHA == DISABLE){
+		pSPIHandle->pSPIx->CR1 &= ~(1 << 0);
 	}
 }
 
@@ -62,4 +75,10 @@ void SPI_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
 	uint8_t shift = (bitpos * 8) + 4;
 
 	NVIC_IPR->IPR[irqpos] |= IRQPriority << shift;
+}
+
+void SPI_IRQHandling(SPI_Handle_t *pHandle){
+//	if(EXTI->PR & (1 << PinNumber)){
+//		EXTI->PR |= (1 << PinNumber);
+//	}
 }
