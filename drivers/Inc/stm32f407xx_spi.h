@@ -11,6 +11,12 @@
 #ifndef STM32F407XX_SPI_H_
 #define STM32F407XX_SPI_H_
 
+typedef enum{
+	DRV_OK = 0,
+	DRV_ERROR = -1,
+	DRV_INVALID_PARAM = -2,
+} drv_status_t;
+
 /*
  * Configuration structure for SPIx peripheral
  */

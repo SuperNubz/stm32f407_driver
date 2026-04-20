@@ -9,6 +9,7 @@
 #include "stm32f407xx_spi.h"
 
 
+
 void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE){
 		if(pSPIx == SPI1) SPI1_PCLK_EN();
@@ -28,16 +29,45 @@ void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 }
 
 void SPI_Init(SPI_Handle_t *pSPIHandle){
+
+	// Config Data Frame Format (DFF)
+	if(pSPIHandle->SPIConfig.SPI_DFF == SPI_DFF_8BITS)
+		pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_DFF << 11);
+	else if (pSPIHandle->SPIConfig.SPI_DFF == SPI_DFF_16BITS)
+		pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_DFF << 11);
+	else
+		return DRV_INVALID_PARAM;
+
+	// Config SClk Speed
+	pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << 3);
+
+
+	// Config MASTER OR SLAVE
+	if(pSPIHandle->SPIConfig.SPI_SSM == ENABLE){
+		pSPIHandle->pSPIx->CR1 |= (1 << 2);
+	} else if (pSPIHandle->SPIConfig.SPI_SSM == DISABLE){
+		pSPIHandle->pSPIx->CR1 &= ~(1 << 2);
+	} else {
+		return DRV_INVALID_PARAM;
+	}
+
+
+	// Config CLOCK POLARITY
 	if (pSPIHandle->SPIConfig.SPI_CPOL == ENABLE){
 		pSPIHandle->pSPIx->CR1 |= (1 << 1);
 	} else if (pSPIHandle->SPIConfig.SPI_CPOL == DISABLE){
 		pSPIHandle->pSPIx->CR1 &= ~(1 << 1);
+	} else {
+		return DRV_INVALID_PARAM;
 	}
 
+	// CONFIG CLOCK PHASE
 	if (pSPIHandle->SPIConfig.SPI_CPHA == ENABLE){
 		pSPIHandle->pSPIx->CR1 |= (1 << 0);
 	} else if (pSPIHandle->SPIConfig.SPI_CPHA == DISABLE){
 		pSPIHandle->pSPIx->CR1 &= ~(1 << 0);
+	} else {
+		return DRV_INVALID_PARAM;
 	}
 }
 
