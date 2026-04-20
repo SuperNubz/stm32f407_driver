@@ -18,10 +18,10 @@ typedef struct{
 	uint8_t SPI_DeviceMode;							// Device is Master or Slave
 	uint8_t	SPI_BusConfig;							// Full Duplex, Half Duplex or Simplex(Transmit or Receive only)
 	uint8_t SPI_SclkSpeed;							// fpCLK/2, /4, /8, /16, /32, /64, /128/ 256
-	uint8_t SPI_DFF;
-	uint8_t SPI_CPOL;
-	uint8_t SPI_CPHA;
-	uint8_t SPI_SSM;
+	uint8_t SPI_DFF;								// 8-bit data format or 16-bit data format
+	uint8_t SPI_CPOL;								// Clock polarity	(high or Low)
+	uint8_t SPI_CPHA;								// Clock phase		(first frame or second frame)
+	uint8_t SPI_SSM;								// Slave Select management
 
 
 } SPI_Config_t;
@@ -30,41 +30,54 @@ typedef struct{
 /*
  * @SPI_DeviceMode Macros
  */
-#define SPI_DEVMODE_MASTER     1
-#define SPI_DEVMODE_SLAVE      0
+#define SPI_DEVMODE_MASTER     					1
+#define SPI_DEVMODE_SLAVE      					0
 
 /*
  * @SPI_BusConfig Macros
  */
-#define SPI_FULL_DUPLEX     1
-#define SPI_HALF_DUPLEX     2
-#define SPI_SIMPLEX_TX    3
-#define SPI_SIMPLEX_RX    4
+#define SPI_FULL_DUPLEX     					1
+#define SPI_HALF_DUPLEX     					2
+#define SPI_SIMPLEX_TX    						3
+#define SPI_SIMPLEX_RX    						4
 
 /*
  * @SPI_SclkSpeed Macros
  */
-#define SPI_CLK_DIV2     			0
-#define SPI_CLK_DIV4     			1
-#define SPI_CLK_DIV8     			2
-#define SPI_CLK_DIV16    			3
-#define SPI_CLK_DIV32     			4
-#define SPI_CLK_DIV64     			5
-#define SPI_CLK_DIV128     			6
-#define SPI_CLK_DIV256     			7
+#define SPI_CLK_DIV2     						0
+#define SPI_CLK_DIV4     						1
+#define SPI_CLK_DIV8     						2
+#define SPI_CLK_DIV16    						3
+#define SPI_CLK_DIV32     						4
+#define SPI_CLK_DIV64     						5
+#define SPI_CLK_DIV128     						6
+#define SPI_CLK_DIV256     						7
+
+/*
+ * @SPI_DFF Macros
+ */
+#define SPI_DFF_8BITS    						0
+#define SPI_DFF_16BITS      					1
+
+/*
+ * @SPI_SSM Macros
+ */
+#define SPI_SSM_DIS    							0
+#define SPI_SSM_EN      						1
+
 
 
 /*
  * @SPI_CPOL Macros
  */
-#define CPOL_HIGH     1
-#define CPOL_LOW      0
+#define CPOL_HIGH     							1
+#define CPOL_LOW      							0
 
 /*
  * @SPI_CPHA Macros
  */
-#define CPHA_FIRSTCLK     0
-#define CPHA_SECONDCLK      1
+#define CPHA_FIRSTCLK     						0
+#define CPHA_SECONDCLK      					1
 
 
 /*
