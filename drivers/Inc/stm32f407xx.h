@@ -24,32 +24,59 @@
 #define AHB2_BASEADDR			0x50000000U
 
 /*
- * NVIC - Processor Specific
+ * SysTick - Processor Specific
  */
-#define NVIC_ISER_BASEADDR		0xE000E100U
-#define NVIC_ICER_BASEADDR		0XE000E180U
-#define NVIC_IPR_BASEADDR		0xE000E400U
+#define SYSTICK_BASEADDR		0xE000E010U
 
 /*
- * NVIC Register Struct
+ * NVIC - Processor Specific
+ */
+#define NVIC_ISER_BASEADDR		0xE000E100U								// Base address of Interrupt set-enable Register
+#define NVIC_ICER_BASEADDR		0XE000E180U								// Base address of Interrupt Clear-enable Register
+#define NVIC_IPR_BASEADDR		0xE000E400U								// Base address of Interrupt Priority Register
+
+
+/*
+ * Systick Register Struct
+ */
+typedef struct {
+	volatile uint32_t CSR;
+	volatile uint32_t RVR;
+	volatile uint32_t CVR;
+	volatile uint32_t CALIB;
+} SYSTICK_RegDef_t;
+
+
+
+/*
+ * NVIC Interrupt Set-enable Register Struct
  */
 typedef struct{
 	volatile uint32_t ISER[8];
 
 } NVIC_ISER_RegDef_t;
 
+/*
+ * NVIC Interrupt Clear-enable Register Struct
+ */
 typedef struct{
 	volatile uint32_t ICER[8];
 
 } NVIC_ICER_RegDef_t;
 
+
+/*
+ * NVIC Interrupt Priority Register Struct
+ */
 typedef struct{
 	volatile uint32_t IPR[59];
 } NVIC_IPR_RegDef_t;
 
-#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)
-#define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)
-#define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)
+#define NVIC_ISER ((NVIC_ISER_RegDef_t*) NVIC_ISER_BASEADDR)				// Interrupt Set-enable Registers
+#define NVIC_ICER ((NVIC_ICER_RegDef_t*) NVIC_ICER_BASEADDR)				// Interrupt Clear-enable Registers
+#define NVIC_IPR ((NVIC_IPR_RegDef_t*) NVIC_IPR_BASEADDR)					// Interrupt Priority Register
+
+#define SysTick ((SYSTICK_RegDef_t*) SYSTICK_BASEADDR)
 
 /*
  * Base addresses of peripherals which are hanging on APB1 bus
@@ -139,7 +166,7 @@ typedef struct{
 #define RNG								(AHB2_BASEADDR + 0x60800)
 
 /*
- * EXTI IRQ NUM
+ * IRQ Number assigned to EXTIn
  */
 #define IRQ_EXTI0						6
 #define IRQ_EXTI1						7
@@ -166,6 +193,21 @@ typedef struct
 
 } GPIO_RegDef_t;
 
+
+/*
+*   Peripheral Registers Struct Definition for SPIx
+*/
+typedef struct{
+	volatile uint32_t CR1;
+	volatile uint32_t CR2;
+	volatile uint32_t SR;
+	volatile uint32_t DR;
+	volatile uint32_t CRCPR;
+	volatile uint32_t RXCRCR;
+	volatile uint32_t TXCRCR;
+	volatile uint32_t I2SCFGR;
+	volatile uint32_t I2SPR;
+} SPI_RegDef_t;
 
 /*
 * Peripheral Register Struct Definition for RCC
@@ -234,7 +276,7 @@ typedef struct{
 
 
 /*
-* Macros for GPIO Peripherals
+* GPIO Peripheral Definitioni
 */
 #define GPIOA  ((GPIO_RegDef_t*)GPIOA_BASEADDR)
 #define GPIOB  ((GPIO_RegDef_t*)GPIOB_BASEADDR)
@@ -260,22 +302,32 @@ typedef struct{
 										(x == GPIOG) ? 6: \
 										(x == GPIOH) ? 7: 0 )
 /*
-* Macro for RCC
+* RCC Peripheral Definition
 */
 #define RCC ((RCC_RegDef_t*)RCC_BASEADDR)
 
 /*
-* Macro for EXTI
+* EXTI Peripheral Definition
 */
 #define EXTI ((EXTI_RegDef_t*)EXTI_BASEADDR)
 
 /*
-* Macro for SYSCFG
+* SYSCFG Peripheral Definition
 */
 #define SYSCFG ((SYSCFG_RegDef_t*)SYSCFG_BASEADDR)
 
 /*
-* Macros for Enabling GPIOx peripheral clock
+ * SPI Peripheral Definition
+ */
+#define SPI1 ((SPI_RegDef_t*)SPI1_BASEADDR)
+#define SPI2 ((SPI_RegDef_t*)SPI2_I2S2_BASEADDR)
+#define SPI3 ((SPI_RegDef_t*)SPI3_I2S3_BASEADDR)
+#define SPI4 ((SPI_RegDef_t*)SPI4_BASEADDR)
+#define SPI5 ((SPI_RegDef_t*)SPI5_BASEADDR)
+#define SPI6 ((SPI_RegDef_t*)SPI6_BASEADDR)
+
+/*
+* Macros for ENABLING GPIOx peripheral clock
 */
 #define GPIOA_PCLK_EN()   (RCC->AHB1ENR |= (1 << 0))
 #define GPIOB_PCLK_EN()   (RCC->AHB1ENR |= (1 << 1))
@@ -288,36 +340,6 @@ typedef struct{
 #define GPIOI_PCLK_EN()   (RCC->AHB1ENR |= (1 << 8))
 #define GPIOJ_PCLK_EN()   (RCC->AHB1ENR |= (1 << 9))
 #define GPIOK_PCLK_EN()   (RCC->AHB1ENR |= (1 << 10))
-
-/*
-* Macros for Enabling I2Cx peripheral clock
-*/
-#define I2C1_PCLK_EN()   (RCC->APB1ENR |= (1 << 21))
-#define I2C2_PCLK_EN()   (RCC->APB1ENR |= (1 << 22))
-#define I2C3_PCLK_EN()   (RCC->APB1ENR |= (1 << 23))
-
-/*
-* Macros for Enabling SPIx peripheral clock
-*/
-#define SPI1_PCLK_EN()   (RCC->APB2ENR |= (1 << 12))
-#define SPI4_PCLK_EN()   (RCC->APB2ENR |= (1 << 13))
-#define SPI5_PCLK_EN()   (RCC->APB2ENR |= (1 << 20))
-#define SPI6_PCLK_EN()   (RCC->APB2ENR |= (1 << 21))
-#define SPI2_PCLK_EN()   (RCC->APB1ENR |= (1 << 14))
-#define SPI3_PCLK_EN()   (RCC->APB1ENR |= (1 << 15))
-
-/*
-* Macros for Enabling USARTx peripheral clock
-*/
-#define USART2_PCLK_EN()   (RCC->APB1ENR |= (1 << 17))
-#define USART3_PCLK_EN()   (RCC->APB1ENR |= (1 << 18))
-#define USART1_PCLK_EN()   (RCC->APB2ENR |= (1 << 4))
-#define USART6_PCLK_EN()   (RCC->APB2ENR |= (1 << 6))
-
-/*
-* Macros for Enabling SYSCFG peripheral clock
-*/
-#define SYSCFG_PCLK_EN()   (RCC->APB2ENR |= (1 << 14))
 
 /*
 * Macros for DISABLING GPIOx peripheral clock
@@ -333,6 +355,48 @@ typedef struct{
 #define GPIOI_PCLK_DIS()   (RCC->AHB1ENR &= ~(1 << 8))
 #define GPIOJ_PCLK_DIS()   (RCC->AHB1ENR &= ~(1 << 9))
 #define GPIOK_PCLK_DIS()   (RCC->AHB1ENR &= ~(1 << 10))
+
+/*
+* Macros for ENABLING I2Cx peripheral clock
+*/
+#define I2C1_PCLK_EN()   (RCC->APB1ENR |= (1 << 21))
+#define I2C2_PCLK_EN()   (RCC->APB1ENR |= (1 << 22))
+#define I2C3_PCLK_EN()   (RCC->APB1ENR |= (1 << 23))
+
+/*
+* Macros for ENABLING SPIx peripheral clock
+*/
+#define SPI1_PCLK_EN()   (RCC->APB2ENR |= (1 << 12))
+#define SPI4_PCLK_EN()   (RCC->APB2ENR |= (1 << 13))
+#define SPI5_PCLK_EN()   (RCC->APB2ENR |= (1 << 20))
+#define SPI6_PCLK_EN()   (RCC->APB2ENR |= (1 << 21))
+#define SPI2_PCLK_EN()   (RCC->APB1ENR |= (1 << 14))
+#define SPI3_PCLK_EN()   (RCC->APB1ENR |= (1 << 15))
+
+/*
+* Macros for DISABLING SPIx peripheral clock
+*/
+#define SPI1_PCLK_DIS() (RCC->APB2ENR &= ~(1 << 12))
+#define SPI4_PCLK_DIS() (RCC->APB2ENR &= ~(1 << 13))
+#define SPI5_PCLK_DIS() (RCC->APB2ENR &= ~(1 << 20))
+#define SPI6_PCLK_DIS() (RCC->APB2ENR &= ~(1 << 21))
+#define SPI2_PCLK_DIS() (RCC->APB2ENR &= ~(1 << 14))
+#define SPI3_PCLK_DIS() (RCC->APB2ENR &= ~(1 << 15))
+
+
+/*
+* Macros for Enabling USARTx peripheral clock
+*/
+#define USART2_PCLK_EN()   (RCC->APB1ENR |= (1 << 17))
+#define USART3_PCLK_EN()   (RCC->APB1ENR |= (1 << 18))
+#define USART1_PCLK_EN()   (RCC->APB2ENR |= (1 << 4))
+#define USART6_PCLK_EN()   (RCC->APB2ENR |= (1 << 6))
+
+/*
+* Macros for Enabling SYSCFG peripheral clock
+*/
+#define SYSCFG_PCLK_EN()   (RCC->APB2ENR |= (1 << 14))
+
 
 /*
 * Macros for RESETING GPIO Peripheral clock
@@ -351,6 +415,7 @@ typedef struct{
 
 
 #include "stm32f407xx_gpio.h"
+#include "stm32f407xx_spi.h"
 
 
 #endif /* STM32F407XX_H_ */
