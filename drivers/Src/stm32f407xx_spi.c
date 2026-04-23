@@ -101,3 +101,11 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
 //		EXTI->PR |= (1 << PinNumber);
 //	}
 }
+
+void SPI_TransmitData(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
+//	pSPIx->CR2 |= (1 << 7);
+	if(pSPIx->DR == 0xFF){
+		pSPIx->CR2 |= (1 << 7);
+		pSPIx->CR2 |= (1 << 6);
+	}
+}
