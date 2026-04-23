@@ -32,59 +32,48 @@ typedef struct{
 
 } SPI_Config_t;
 
+typedef enum {
+	SPI_DEVMODE_MASTER = 1,
+	SPI_DEVMODE_SLAVE = 0,
+} SPI_DeviceMode_t;
 
-/*
- * @SPI_DeviceMode Macros
- */
-#define SPI_DEVMODE_MASTER     					1
-#define SPI_DEVMODE_SLAVE      					0
+typedef enum {
+	SPI_FULL_DUPLEX = 0,
+	SPI_HALF_DUPLEX = 1,
+	SPI_SIMPLEX_TX = 2,
+	SPI_SIMPLEX_RX = 3,
+} SPI_BusConfig_t;
 
-/*
- * @SPI_BusConfig Macros
- */
-#define SPI_FULL_DUPLEX     					1
-#define SPI_HALF_DUPLEX     					2
-#define SPI_SIMPLEX_TX    						3
-#define SPI_SIMPLEX_RX    						4
+typedef enum {
+	SPI_CLK_DIV2 = 0,
+	SPI_CLK_DIV4 = 1,
+	SPI_CLK_DIV8 = 2,
+	SPI_CLK_DIV16 = 3,
+	SPI_CLK_DIV32 = 4,
+	SPI_CLK_DIV64 = 5,
+	SPI_CLK_DIV128 = 6,
+	SPI_CLK_DIV256 = 7,
+} SPI_SclkSpeed_t;
 
-/*
- * @SPI_SclkSpeed Macros
- */
-#define SPI_CLK_DIV2     						0
-#define SPI_CLK_DIV4     						1
-#define SPI_CLK_DIV8     						2
-#define SPI_CLK_DIV16    						3
-#define SPI_CLK_DIV32     						4
-#define SPI_CLK_DIV64     						5
-#define SPI_CLK_DIV128     						6
-#define SPI_CLK_DIV256     						7
+typedef enum {
+	SPI_DFF_8BITS = 0,
+	SPI_DFF_16BITS = 1,
+} SPI_DFF_t;
 
-/*
- * @SPI_DFF Macros
- */
-#define SPI_DFF_8BITS    						0
-#define SPI_DFF_16BITS      					1
+typedef enum {
+	SPI_SSM_DIS = 0,
+	SPI_SSM_EN = 1,
+} SPI_SSM_t;
 
-/*
- * @SPI_SSM Macros
- */
-#define SPI_SSM_DIS    							0
-#define SPI_SSM_EN      						1
+typedef enum {
+	CPOL_LOW = 0,
+	CPOL_HIGH = 1,
+} SPI_CPOL_t;
 
-
-
-/*
- * @SPI_CPOL Macros
- */
-#define CPOL_HIGH     							1
-#define CPOL_LOW      							0
-
-/*
- * @SPI_CPHA Macros
- */
-#define CPHA_FIRSTCLK     						0
-#define CPHA_SECONDCLK      					1
-
+typedef enum {
+	CPHA_FIRSTCLK = 0,
+	CPHA_SECONDCLK = 1,
+} SPI_CPHA_t;
 
 /*
  * Handle Structure for SPIx peripheral
@@ -111,7 +100,7 @@ void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En);
  * Init and de-init
  */
 
-void SPI_Init(SPI_Handle_t *pSPIHandle);
+uint8_t SPI_Init(SPI_Handle_t *pSPIHandle);
 void SPI_DeInit(SPI_RegDef_t *pSPIx);
 
 /*

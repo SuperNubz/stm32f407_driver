@@ -28,47 +28,32 @@ void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 	}
 }
 
-void SPI_Init(SPI_Handle_t *pSPIHandle){
+uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
+	uint32_t tempreg = 0;
+	// Config SPI Bus Config
+	if(pSPIHandle->SPIConfig.SPI_BusConfig == SPI_FULL_DUPLEX){
+		pSPIHandle->SPIConfig.SPI_BusConfig &= ~(1 << 15);
+	} else if (pSPIHandle->SPIConfig.SPI_BusConfig == SPI_HALF_DUPLEX){
+		pSPIHandle->SPIConfig.SPI_BusConfig |= (1 << 15);
+	} else if (pSPIHandle->SPIConfig.SPI_BusConfig == SPI_SIMPLEX_RX){
+		pSPIHandle->SPIConfig.SPI_BusConfig &= ~(0 << 15);
+		pSPIHandle->SPIConfig.SPI_BusConfig |= (1 << 10);
+	}
 
 	// Config Data Frame Format (DFF)
-	if(pSPIHandle->SPIConfig.SPI_DFF == SPI_DFF_8BITS)
-		pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_DFF << 11);
-	else if (pSPIHandle->SPIConfig.SPI_DFF == SPI_DFF_16BITS)
-		pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_DFF << 11);
-	else
-		return DRV_INVALID_PARAM;
+	tempreg |= (pSPIHandle->SPIConfig.SPI_DFF << SPI_CR1_DFF);
 
 	// Config SClk Speed
-	pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << 3);
-
+	pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR);
 
 	// Config MASTER OR SLAVE
-	if(pSPIHandle->SPIConfig.SPI_SSM == ENABLE){
-		pSPIHandle->pSPIx->CR1 |= (1 << 2);
-	} else if (pSPIHandle->SPIConfig.SPI_SSM == DISABLE){
-		pSPIHandle->pSPIx->CR1 &= ~(1 << 2);
-	} else {
-		return DRV_INVALID_PARAM;
-	}
-
+	tempreg |= pSPIHandle->SPIConfig.SPI_DeviceMode << SPI_CR1_MSTR;
 
 	// Config CLOCK POLARITY
-	if (pSPIHandle->SPIConfig.SPI_CPOL == ENABLE){
-		pSPIHandle->pSPIx->CR1 |= (1 << 1);
-	} else if (pSPIHandle->SPIConfig.SPI_CPOL == DISABLE){
-		pSPIHandle->pSPIx->CR1 &= ~(1 << 1);
-	} else {
-		return DRV_INVALID_PARAM;
-	}
+	tempreg |= pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR;
 
 	// CONFIG CLOCK PHASE
-	if (pSPIHandle->SPIConfig.SPI_CPHA == ENABLE){
-		pSPIHandle->pSPIx->CR1 |= (1 << 0);
-	} else if (pSPIHandle->SPIConfig.SPI_CPHA == DISABLE){
-		pSPIHandle->pSPIx->CR1 &= ~(1 << 0);
-	} else {
-		return DRV_INVALID_PARAM;
-	}
+	tempreg |= pSPIHandle->SPIConfig.SPI_CPHA << SPI_CR1_CPHA;
 }
 
 void SPI_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
