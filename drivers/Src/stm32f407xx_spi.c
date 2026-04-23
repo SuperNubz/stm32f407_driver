@@ -32,28 +32,32 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	uint32_t tempreg = 0;
 	// Config SPI Bus Config
 	if(pSPIHandle->SPIConfig.SPI_BusConfig == SPI_FULL_DUPLEX){
-		pSPIHandle->SPIConfig.SPI_BusConfig &= ~(1 << 15);
+		tempreg &= ~(1 << SPI_CR1_BIDIMODE);
 	} else if (pSPIHandle->SPIConfig.SPI_BusConfig == SPI_HALF_DUPLEX){
-		pSPIHandle->SPIConfig.SPI_BusConfig |= (1 << 15);
+		tempreg |= (1 << SPI_CR1_BIDIMODE);
 	} else if (pSPIHandle->SPIConfig.SPI_BusConfig == SPI_SIMPLEX_RX){
-		pSPIHandle->SPIConfig.SPI_BusConfig &= ~(0 << 15);
-		pSPIHandle->SPIConfig.SPI_BusConfig |= (1 << 10);
+		tempreg &= ~(1 << SPI_CR1_BIDIMODE);
+		tempreg |= (1 << SPI_CR1_RXONLY);
 	}
 
 	// Config Data Frame Format (DFF)
 	tempreg |= (pSPIHandle->SPIConfig.SPI_DFF << SPI_CR1_DFF);
 
 	// Config SClk Speed
-	pSPIHandle->pSPIx->CR1 |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR);
+	tempreg |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR);
 
 	// Config MASTER OR SLAVE
 	tempreg |= pSPIHandle->SPIConfig.SPI_DeviceMode << SPI_CR1_MSTR;
 
 	// Config CLOCK POLARITY
-	tempreg |= pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR;
+	tempreg |= pSPIHandle->SPIConfig.SPI_CPOL << SPI_CR1_CPOL;
 
 	// CONFIG CLOCK PHASE
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPHA << SPI_CR1_CPHA;
+
+	pSPIHandle->pSPIx->CR1 = tempreg;
+
+	// add return here;
 }
 
 void SPI_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
