@@ -6,18 +6,7 @@
 
 
 /*
- * [func]			-	GPIO_PeriClkCtrl
- *
- * [desc]			-	Enables or disables peripheral clock of a given GPIO port
- *
- * param[in]		-	Base address of the gpio peripheral
- * param[in]		-	Enable(0) or Disable(1)
- *
- * [return]			-	None
- *
- *
- * [note]			- Refer to Macros for GPIO Peripherals in the corresponding header file
- *
+ * Peripheral Clock Setup
  */
 
 void GPIO_PeriClkCtrl(GPIO_RegDef_t *pGPIOx, uint8_t En){
