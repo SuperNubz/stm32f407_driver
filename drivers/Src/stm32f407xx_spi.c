@@ -102,16 +102,18 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
 //	}
 }
 
-void SPI_TransmitData(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
-	while(len < 0){
-		while(pSPIx->SR & (1 << SPI_SR2_TXE)){
+void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
+	while(len > 0){
+		while(!(pSPIx->SR & (1 << SPI_SR2_TXE))){}
 			if((pSPIx->CR1 & (1 << SPI_CR1_DFF)) == 0){
 				pSPIx->DR = *(pTxBuffer);
-				*pTxBuffer++;
+				pTxBuffer++;
+				len--;
 			} else {
-				pSPIx->DR = *((uint16_t*) pTxBuffer);
-				*pTxBuffer = *pTxBuffer + 2;
+				uint16_t data = pTxBuffer[0] | (pTxBuffer[1] << 8);
+				pSPIx->DR = data;
+				pTxBuffer+=2;
+				len = len - 2;
 			}
 		}
-	}
 }
