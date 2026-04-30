@@ -417,6 +417,7 @@ typedef struct{
 /***********************************************************************************
 * BIT POSITION definition FOR SPI Peripheral
 ************************************************************************************/
+// SPI CR1
 #define SPI_CR1_CPHA					0
 #define SPI_CR1_CPOL					1
 #define SPI_CR1_MSTR					2
@@ -432,6 +433,26 @@ typedef struct{
 #define SPI_CR1_BIDIOE					14
 #define SPI_CR1_BIDIMODE				15
 
+// SPI CR2
+#define SPI_CR2_TXEIE					7
+#define SPI_CR2_RXEIE					6
+#define SPI_CR2_EERIE					5
+#define SPI_CR2_FRF						4
+#define SPI_CR2_SSOE					2
+#define SPI_CR2_TXDMAEN					1
+#define SPI_CR2_RXDMAEN					1
+
+
+// SPI SR
+#define SPI_SR2_RXNE					0
+#define SPI_SR2_TXE						1
+#define SPI_SR2_CHSIDE					2
+#define SPI_SR2_UDR						3
+#define SPI_SR2_CRCERR					4
+#define SPI_SR2_MODF					5
+#define SPI_SR2_OVR						6
+#define SPI_SR2_BSY						7
+#define SPI_SR2_FRE						8
 
 
 #include "stm32f407xx_gpio.h"
