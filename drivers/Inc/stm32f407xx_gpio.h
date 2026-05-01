@@ -64,7 +64,8 @@ typedef enum {
 } GPIO_PinMode_t;
 
 /*
-* GPIO Output Type 
+* GPIO Output Type
+* for GPIO_PinOPType
 */
 typedef enum{
     GPIO_OPTYPE_PUSHPULL = 0,
@@ -74,6 +75,7 @@ typedef enum{
 
 /*
 * GPIO Output Speed
+* for GPIO_PinSpeed
 */
 typedef enum{
     GPIO_OPSPEED_LOW = 0,

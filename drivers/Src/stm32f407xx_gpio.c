@@ -82,6 +82,9 @@ void GPIO_PeriClkCtrl(GPIO_RegDef_t *pGPIOx, uint8_t En){
  */
 void GPIO_Init(GPIO_Handle_t *pGPIOHandle){
     uint32_t temp = 0;
+
+    GPIO_PeriClkCtrl(pGPIOHandle->pGPIOx, ENABLE);
+
     if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <= GPIO_MODE_ANALOG){
         // Non-Interrupt Mode
         temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode << (2 * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
