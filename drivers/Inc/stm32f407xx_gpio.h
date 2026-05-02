@@ -87,6 +87,7 @@ typedef enum{
 
 /*
 * GPIO pin pull up and pull down configuration
+* for GPIO_PinPuPdControl
 */
 typedef enum{
 	GPIO_NO_PUPD = 0,

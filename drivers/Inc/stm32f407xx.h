@@ -444,15 +444,15 @@ typedef struct{
 
 
 // SPI SR
-#define SPI_SR2_RXNE					0
-#define SPI_SR2_TXE						1
-#define SPI_SR2_CHSIDE					2
-#define SPI_SR2_UDR						3
-#define SPI_SR2_CRCERR					4
-#define SPI_SR2_MODF					5
-#define SPI_SR2_OVR						6
-#define SPI_SR2_BSY						7
-#define SPI_SR2_FRE						8
+#define SPI_SR_RXNE					0
+#define SPI_SR_TXE						1
+#define SPI_SR_CHSIDE					2
+#define SPI_SR_UDR						3
+#define SPI_SR_CRCERR					4
+#define SPI_SR_MODF					5
+#define SPI_SR_OVR						6
+#define SPI_SR_BSY						7
+#define SPI_SR_FRE						8
 
 
 #include "stm32f407xx_gpio.h"

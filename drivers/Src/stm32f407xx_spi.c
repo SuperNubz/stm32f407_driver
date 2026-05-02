@@ -108,7 +108,7 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
 
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 	while(len > 0){
-		while(!(pSPIx->SR & (1 << SPI_SR2_TXE))){}
+		while(!(pSPIx->SR & (1 << SPI_SR_TXE))){}
 			if((pSPIx->CR1 & (1 << SPI_CR1_DFF)) == 0){
 				pSPIx->DR = *(pTxBuffer);
 				pTxBuffer++;
@@ -120,4 +120,19 @@ void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t 
 				len = len - 2;
 			}
 		}
+}
+
+// Enable SPI
+void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
+	if(En == ENABLE)
+		pSPIx->CR1 |= (1 << SPI_CR1_SPE);
+	else
+		pSPIx->CR1 &= ~(1 << SPI_CR1_SPE);
+}
+
+void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En){
+	if(En == ENABLE)
+		pSPIx->SR |= (1 << SPI_SR_MODF);
+	else
+		pSPIx->SR &= ~(1 << SPI_SR_MODF);
 }
