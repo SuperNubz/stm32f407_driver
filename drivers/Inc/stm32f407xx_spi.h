@@ -121,7 +121,9 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle);
 /*
  * Other Peripheral Controls API
  */
-
-
+void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En);
+void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En);
+void SPI_SSOEConfig(SPI_RegDef_t *pSPIx, uint8_t En);
+uint8_t SPI_BSYCheck(SPI_RegDef_t *pSPIx);
 
 #endif /* STM32F407XX_SPI_H_ */
