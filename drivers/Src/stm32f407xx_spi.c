@@ -132,9 +132,9 @@ void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 
 void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE)
-		pSPIx->SR |= (1 << SPI_SR_MODF);
+		pSPIx->SR |= (1 << SPI_CR1_SSI);
 	else
-		pSPIx->SR &= ~(1 << SPI_SR_MODF);
+		pSPIx->SR &= ~(1 << SPI_CR1_SSI);
 }
 
 void SPI_SSOEConfig(SPI_RegDef_t *pSPIx, uint8_t En){
