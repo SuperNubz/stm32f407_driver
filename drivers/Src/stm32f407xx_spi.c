@@ -108,8 +108,8 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
 
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 	while(len > 0){
-		while((pSPIx->SR & (1 << SPI_SR_TXE)) == 0){}
-			if((pSPIx->CR1 & (1 << SPI_CR1_DFF)) == 0){
+		while((pSPIx->SR & (1 << SPI_SR_TXE)) == TXBUFF_NOT_EMPTY){}
+			if((pSPIx->CR1 & (1 << SPI_CR1_DFF)) == SPI_DFF_8BITS){
 				pSPIx->DR = *(pTxBuffer);
 				pTxBuffer++;
 				len--;
@@ -121,6 +121,33 @@ void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t 
 			}
 		}
 }
+
+// MY CODE
+uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
+
+	uint8_t dummy_8bit = 0xFF;
+//	uint16_t dummy_16bit = 0xFFFF;
+
+
+	while(len > 0){
+		while((pSPIx->SR & (1 << SPI_SR_RXNE)) == RXBUFF_NOT_EMPTY){}
+
+		if((pSPIx->CR1 & (1 << SPI_CR1_DFF)) == SPI_DFF_8BITS){
+//			SPI_TransmitData_Polling(pSPIx, &dummy_8bit, len);
+			*pRxBuffer = pSPIx->DR;
+			pRxBuffer++;
+			len--;
+		} else {
+//			SPI_TransmitData_Polling(pSPIx, &dummy_8bit, len);
+			 uint16_t data = *pRxBuffer;
+			 pRxBuffer+=2;
+			 len=len-2;
+		}
+	}
+
+	return 0;
+}
+
 
 // Enable SPI
 void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){

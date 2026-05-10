@@ -11,6 +11,14 @@
 #ifndef STM32F407XX_SPI_H_
 #define STM32F407XX_SPI_H_
 
+
+/***********************************************************************************
+* OTHER Macros
+************************************************************************************/
+#define RXBUFF_EMPTY 0
+#define RXBUFF_NOT_EMPTY 1
+#define TXBUFF_NOT_EMPTY 0
+
 typedef enum{
 	DRV_OK = 0,
 	DRV_ERROR = -1,
