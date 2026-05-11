@@ -71,35 +71,38 @@ void BUTTON_init(void){
 
 }
 
-//void LED_init(void){
-//	GPIO_Handle_t GpioLed;
-//	GpioLed.pGPIOx = GPIOD;
-//	GpioLed.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUTPUT;
-//	GpioLed.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
-//	GpioLed.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
-//	GpioLed.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_OPTYPE_PUSHPULL;
-//	GpioLed.GPIO_PinConfig.GPIO_PinOPType = GPIO_PIN_PD;
-//
-//	GPIO_Init(&GpioLed);
-//
-//}
+void LED_init(void){
+	GPIO_Handle_t GpioLed;
+	GpioLed.pGPIOx = GPIOD;
+	GpioLed.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUTPUT;
+	GpioLed.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
+	GpioLed.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
+	GpioLed.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_OPTYPE_PUSHPULL;
+	GpioLed.GPIO_PinConfig.GPIO_PinOPType = GPIO_PIN_PD;
+
+	GPIO_Init(&GpioLed);
+
+}
 
 int main(void){
 
-	uint8_t recdata[8];
+	uint8_t recdata;
 
 	char pressed[] = "Pressed";
 	uint8_t len = strlen(pressed);
+
+	uint8_t transmit = 0x7B;
+	uint8_t dummy = 0xFF;
+	uint8_t dummy2 = 0x83;
+	uint8_t dummy3 = 0x53;
 
 	uint8_t data[len + 1];
 
 	uint8_t try = 20;
 	memcpy(&data[1], pressed, len);
 
-//	LED_init();
+	LED_init();
 	BUTTON_init();
-
-//	GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
 
 
 	SPI_GPIO_Init();
@@ -117,11 +120,18 @@ int main(void){
 
 			SPI_PeriphCtrl(SPI2, ENABLE);
 
-//			SPI_TransmitData_Polling(SPI2, &try, 1);
+			SPI_TransmitData_Polling(SPI2, &transmit, 1);
 
-			SPI_TransmitData_Polling(SPI2, (uint8_t *)pressed, strlen(pressed) + 1);
+			SPI_ReceiveData(SPI2, &recdata, 1);
 
-			SPI_ReceiveData(SPI2, (uint8_t *)recdata, 8);
+			SPI_TransmitData_Polling(SPI2, &dummy2, 1);
+
+			SPI_ReceiveData(SPI2, &recdata, 1);
+
+			SPI_TransmitData_Polling(SPI2, &dummy3, 1);
+
+			SPI_ReceiveData(SPI2, &recdata, 1);
+
 
 			while(SPI_BSYCheck(SPI2))
 
