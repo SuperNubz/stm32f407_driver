@@ -8,8 +8,19 @@
 #include <stdio.h>
 #include "stm32f407xx_spi.h"
 
-
-
+/*
+ * @func							-	SPI_PeriClkCtrl
+ * @desc							- 	Used for enabling SPI Clock peripheral
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t En]				-	Enable or Disable
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE){
 		if(pSPIx == SPI1) SPI1_PCLK_EN();
@@ -28,6 +39,18 @@ void SPI_PeriClkCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 	}
 }
 
+/*
+ * @func							-	SPI_Init
+ * @desc							- 	Initializes SPI Peripheral
+ *
+ * @param [SPI_Handle_t *pSPIHandle]-	Pointer to SPI Peripheral Handle Structure
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	uint32_t tempreg = 0;
 
@@ -63,6 +86,7 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 
 	// add return here;
 }
+
 
 void SPI_IRQInterruptConfig(uint8_t IRQNumber, uint8_t En){
 	// Processor Specific
@@ -106,6 +130,20 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
 //	}
 }
 
+/*
+ * @func							-	SPI_TransmitData_Polling
+ * @desc							- 	Transmits data to a slave peripheral
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t *pTxBuffer]		-	Pointer to Data to be transmitted
+ * @param [uint32_t len]			-	Length of Data in byte
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 	while(len > 0){
 		while((pSPIx->SR & (1 << SPI_SR_TXE)) == TXBUFF_NOT_EMPTY){}
@@ -122,23 +160,31 @@ void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t 
 		}
 }
 
-// MY CODE
+/*
+ * @func							-	SPI_ReceiveData
+ * @desc							- 	Receives Data from SPI Slave
+ * 										(must use with SPI_TransmitData_Polling)
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t *pRxBuffer]		-	Pointer of Data storage
+ * @param [uint32_t len]			-	Length of Data in byte
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
-
 	uint8_t dummy_8bit = 0xFF;
-//	uint16_t dummy_16bit = 0xFFFF;
-
 
 	while(len > 0){
 		while((pSPIx->SR & (1 << SPI_SR_RXNE)) == RXBUFF_NOT_EMPTY){}
-
 		if((pSPIx->CR1 & (1 << SPI_CR1_DFF)) == SPI_DFF_8BITS){
-//			SPI_TransmitData_Polling(pSPIx, &dummy_8bit, len);
 			*pRxBuffer = pSPIx->DR;
 			pRxBuffer++;
 			len--;
 		} else {
-//			SPI_TransmitData_Polling(pSPIx, &dummy_8bit, len);
 			 uint16_t data = *pRxBuffer;
 			 pRxBuffer+=2;
 			 len=len-2;
@@ -149,7 +195,19 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
 }
 
 
-// Enable SPI
+/*
+ * @func							-	SPI_PeriphCtrl
+ * @desc							- 	Enables SPI Peripheral
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t En]				-	Enable or Disable
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE)
 		pSPIx->CR1 |= (1 << SPI_CR1_SPE);
@@ -157,6 +215,19 @@ void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
 		pSPIx->CR1 &= ~(1 << SPI_CR1_SPE);
 }
 
+/*
+ * @func							-	SPI_SSIConfig
+ * @desc							- 	Enables Internal slave select (SSI)
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t En]				-	Enable or Disable
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE)
 		pSPIx->SR |= (1 << SPI_CR1_SSI);
@@ -164,6 +235,19 @@ void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 		pSPIx->SR &= ~(1 << SPI_CR1_SSI);
 }
 
+/*
+ * @func							-	SPI_SSOEConfig
+ * @desc							- 	Enables/Disables SS(slave select) output mode
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t En]				-	Enable or Disable
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 void SPI_SSOEConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 	if (En == ENABLE)
 		pSPIx->CR2 |= (1 << SPI_CR2_SSOE);
@@ -171,6 +255,18 @@ void SPI_SSOEConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 		pSPIx->CR2 &= ~(1 << SPI_CR2_SSOE);
 }
 
+/*
+ * @func							-	SPI_BSYCheck
+ * @desc							- 	Checks SPI Busy Flag
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ *
+ * @return							- 	True/False
+ *
+ *
+ * [note]
+ *
+ */
 uint8_t SPI_BSYCheck(SPI_RegDef_t *pSPIx){
 	if (pSPIx->SR &= (1 << SPI_SR_BSY) == 0)
 		return 1;
