@@ -85,6 +85,7 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	pSPIHandle->pSPIx->CR1 = tempreg;
 
 	// add return here;
+	return 0;
 }
 
 
@@ -132,7 +133,7 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
 
 /*
  * @func							-	SPI_TransmitData_Polling
- * @desc							- 	Transmits data to a slave peripheral
+ * @desc							- 	Transmits data to a slave peripheral via polling
  *
  * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
  * @param [uint8_t *pTxBuffer]		-	Pointer to Data to be transmitted
@@ -144,6 +145,7 @@ void SPI_IRQHandling(SPI_Handle_t *pHandle){
  * [note]
  *
  */
+
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 	while(len > 0){
 		while((pSPIx->SR & (1 << SPI_SR_TXE)) == TXBUFF_NOT_EMPTY){}
@@ -194,6 +196,47 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
 	return 0;
 }
 
+/*
+ * @func							-	SPI_TransmitData_Interrupt
+ * @desc							- 	Transmits data to a slave peripheral via interrupt
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t *pTxBuffer]		-	Pointer to Data to be transmitted
+ * @param [uint32_t len]			-	Length of Data in byte
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
+
+uint8_t SPI_TransmitData_Interrupt(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
+	SPI_params spiparams;
+
+	spiparams.len = len;
+	spiparams->pRxBuffer = pSPIx;
+
+	pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
+
+
+	if((pSPIx->CR2 &= (1 << SPI_SR_TXE))){
+
+	}
+
+	return 0;
+}
+
+void SPI1_IRQHandler(void){
+
+}
+
+
+/************************************************************************
+ * 																		*
+ * 							Other Functions								*
+ * 																		*
+ ************************************************************************/
 
 /*
  * @func							-	SPI_PeriphCtrl

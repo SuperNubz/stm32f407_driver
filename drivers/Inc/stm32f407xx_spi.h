@@ -36,9 +36,15 @@ typedef struct{
 	uint8_t SPI_CPOL;								// Clock polarity	(high or Low)
 	uint8_t SPI_CPHA;								// Clock phase		(first frame or second frame)
 	uint8_t SPI_SSM;								// Slave Select management
-
-
 } SPI_Config_t;
+
+/*
+ * Handle Structure for SPIx peripheral
+ */
+typedef struct {
+	SPI_RegDef_t *pSPIx;
+	SPI_Config_t SPIConfig;
+} SPI_Handle_t;
 
 typedef enum {
 	SPI_DEVMODE_MASTER = 1,
@@ -83,13 +89,12 @@ typedef enum {
 	CPHA_SECONDCLK = 1,
 } SPI_CPHA_t;
 
-/*
- * Handle Structure for SPIx peripheral
- */
-typedef struct {
-	SPI_RegDef_t *pSPIx;
-	SPI_Config_t SPIConfig;
-} SPI_Handle_t;
+
+typedef struct{
+	uint8_t *pRxBuffer;
+	uint32_t len;
+} SPI_params;
+
 
 
 /************************************************************************
@@ -116,6 +121,7 @@ void SPI_DeInit(SPI_RegDef_t *pSPIx);
  */
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len);
 uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len);
+uint8_t SPI_TransmitData_Interrupt(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len);
 
 
 /*
