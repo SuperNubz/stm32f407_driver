@@ -19,12 +19,6 @@
 #define RXBUFF_NOT_EMPTY 1
 #define TXBUFF_NOT_EMPTY 0
 
-typedef enum{
-	DRV_OK = 0,
-	DRV_ERROR = -1,
-	DRV_INVALID_PARAM = -2,
-} drv_status_t;
-
 /*
  * Configuration structure for SPIx peripheral
  */
@@ -36,9 +30,29 @@ typedef struct{
 	uint8_t SPI_CPOL;								// Clock polarity	(high or Low)
 	uint8_t SPI_CPHA;								// Clock phase		(first frame or second frame)
 	uint8_t SPI_SSM;								// Slave Select management
-
-
 } SPI_Config_t;
+
+/*
+ * Handle Structure for SPIx peripheral
+ */
+typedef struct {
+	SPI_RegDef_t *pSPIx;
+	SPI_Config_t SPIConfig;
+} SPI_Handle_t;
+
+typedef struct{
+	volatile uint8_t *data;
+	volatile uint8_t len;
+	SPI_Handle_t SPI;
+} SPI_Interrupt_Handle_t;
+
+typedef enum{
+	DRV_OK = 0,
+	DRV_ERROR = -1,
+	DRV_INVALID_PARAM = -2,
+} drv_status_t;
+
+
 
 typedef enum {
 	SPI_DEVMODE_MASTER = 1,
@@ -82,15 +96,6 @@ typedef enum {
 	CPHA_FIRSTCLK = 0,
 	CPHA_SECONDCLK = 1,
 } SPI_CPHA_t;
-
-/*
- * Handle Structure for SPIx peripheral
- */
-typedef struct {
-	SPI_RegDef_t *pSPIx;
-	SPI_Config_t SPIConfig;
-} SPI_Handle_t;
-
 
 /************************************************************************
  * 																		*

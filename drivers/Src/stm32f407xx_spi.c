@@ -67,10 +67,10 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 		tempreg |= (1 << SPI_CR1_RXONLY);
 	}
 
-	// Config Data Frame Format (DFF)
+	// Config DATA FRAME FORMAT (DFF)
 	tempreg |= (pSPIHandle->SPIConfig.SPI_DFF << SPI_CR1_DFF);
 
-	// Config SClk Speed
+	// Config SClk SPEED
 	tempreg |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR);
 
 	// Config MASTER OR SLAVE
@@ -79,12 +79,10 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	// Config CLOCK POLARITY
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPOL << SPI_CR1_CPOL;
 
-	// CONFIG CLOCK PHASE
+	// Config CLOCK PHASE
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPHA << SPI_CR1_CPHA;
 
 	pSPIHandle->pSPIx->CR1 = tempreg;
-
-	// add return here;
 }
 
 
@@ -194,6 +192,30 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
 	return 0;
 }
 
+SPI_Interrupt_Handle_t SPI_int;
+
+uint8_t SPI_Transmit_IR(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
+
+	// Enable TX interrupt
+//	pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
+
+	SPI_int.len = len;
+	SPI_int.data = pTxBuffer;
+
+	if(!(pSPIx->SR & (1 << SPI_SR_BSY))){
+
+//		pSPIx->DR = *pTxBuffer;
+		SPI_int.SPI.pSPIx = pSPIx;
+
+		pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
+	}
+}
+
+void SPI1_IRQHandler(void){
+	SPI_int.SPI.pSPIx->DR = *SPI_int.data;
+	SPI_int.data++;
+	SPI_int.len--;
+}
 
 /*
  * @func							-	SPI_PeriphCtrl
@@ -228,6 +250,11 @@ void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
  * [note]
  *
  */
+
+
+/***********************************************************************************
+* OTHER Functions
+************************************************************************************/
 void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE)
 		pSPIx->SR |= (1 << SPI_CR1_SSI);
