@@ -28,20 +28,20 @@ void SPI_GPIO_Init(void){
 	GPIOPins.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
 
 	// NSS
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
+	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;		// CH4
 	GPIO_Init(&GPIOPins);
 
 	// SCLK
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_13;
+	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_13;		// CH2
 	GPIO_Init(&GPIOPins);
 
 	// MOSI
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_15;
+	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_15;		// CH3
 	GPIO_Init(&GPIOPins);
 
 	// MISO -> We don't need to configure since we only need to send M -> S and not M -> S
-//	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;
-//	GPIO_Init(&GPIOPins);
+	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;		// CH5
+	GPIO_Init(&GPIOPins);
 }
 
 void SPI_SPI_Init(void){

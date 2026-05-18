@@ -23,6 +23,10 @@ void SPI2_GPIOInit(void){
 	SPIPins.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
 
 	// Initialization
+	// NSS
+	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
+	GPIO_Init(&SPIPins);
+
 	// SCLK
 	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_13;
 	GPIO_Init(&SPIPins);
@@ -31,13 +35,7 @@ void SPI2_GPIOInit(void){
 	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_15;
 	GPIO_Init(&SPIPins);
 
-	// MISO
-	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;
-	GPIO_Init(&SPIPins);
 
-	// NSS
-	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
-	GPIO_Init(&SPIPins);
 }
 
 void SPI2_Init(void){
@@ -60,11 +58,13 @@ int main(void)
 	SPI2_GPIOInit();
 	SPI2_Init();
 
-	SPI_SSOEConfig(SPI2, ENABLE);
+	SPI_SSIConfig(SPI2, ENABLE);
 
 	SPI_PeriphCtrl(SPI2, ENABLE);
 
-	char user_data[] = "Hello World";
+	char user_data[] = "Press";
+
+//	delay_ms(1000);
 
 	SPI_TransmitData_Polling(SPI2, (uint8_t*)user_data, strlen(user_data));
 
