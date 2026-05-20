@@ -103,7 +103,7 @@ int main(void){
 	SPI_GPIO_Init();
 	SPI_SPI_Init();
 	SPI_SSOEConfig(SPI2, ENABLE);
-
+	SPI_IRQInterruptConfig(36, ENABLE);
 
 
 
@@ -117,7 +117,10 @@ int main(void){
 
 //			SPI_TransmitData_Polling(SPI2, &try, 1);
 
-			SPI_TransmitData_Polling(SPI2, (uint8_t *)pressed, strlen(pressed) + 1);
+//			SPI_TransmitData_Polling(SPI2, (uint8_t *)pressed, strlen(pressed) + 1);
+//			SPI_Transmit_IR(SPI2, (uint8_t *)pressed, strlen(pressed) + 1);
+//			SPI_Transmit_IR(SPI2, &try, 1);
+			SPI_Transmit_IR(SPI2, (uint8_t *)pressed, strlen(pressed) + 1);
 
 			while(SPI_BSYCheck(SPI2))
 

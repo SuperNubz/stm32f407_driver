@@ -122,11 +122,11 @@ void SPI_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
 	NVIC_IPR->IPR[irqpos] |= IRQPriority << shift;
 }
 
-void SPI_IRQHandling(SPI_Handle_t *pHandle){
+//void SPI_IRQHandling(SPI_Handle_t *pHandle){
 //	if(EXTI->PR & (1 << PinNumber)){
 //		EXTI->PR |= (1 << PinNumber);
 //	}
-}
+//}
 
 /*
  * @func							-	SPI_TransmitData_Polling
@@ -209,12 +209,21 @@ uint8_t SPI_Transmit_IR(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 
 		pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
 	}
+
+	return 0;
 }
 
-void SPI1_IRQHandler(void){
+void SPI2_IRQHandler(void){
+	if(SPI_int.len == 0){
+		SPI_int.SPI.pSPIx->CR2 &= ~(1 << SPI_CR2_TXEIE);
+		return;
+	}
 	SPI_int.SPI.pSPIx->DR = *SPI_int.data;
 	SPI_int.data++;
 	SPI_int.len--;
+
+//	SPI_IRQHandling();
+//	SPI_IRQInterruptConfig(35, DISABLE);
 }
 
 /*
