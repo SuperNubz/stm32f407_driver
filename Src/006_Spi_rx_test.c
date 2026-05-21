@@ -95,6 +95,7 @@ int main(void){
 	uint8_t dummy = 0xFF;
 	uint8_t dummy2 = 0x83;
 	uint8_t dummy3 = 0x53;
+	uint8_t dummy_read;
 
 	uint8_t data[len + 1];
 
@@ -121,16 +122,19 @@ int main(void){
 			SPI_PeriphCtrl(SPI2, ENABLE);
 
 			SPI_TransmitData_Polling(SPI2, &transmit, 1);
+			SPI_ReceiveData(SPI2, &dummy_read, 1);
+
+			SPI_TransmitData_Polling(SPI2, &dummy, 1);
 
 			SPI_ReceiveData(SPI2, &recdata, 1);
 
-			SPI_TransmitData_Polling(SPI2, &dummy2, 1);
-
-			SPI_ReceiveData(SPI2, &recdata, 1);
-
-			SPI_TransmitData_Polling(SPI2, &dummy3, 1);
-
-			SPI_ReceiveData(SPI2, &recdata, 1);
+//			SPI_TransmitData_Polling(SPI2, &dummy2, 1);
+//
+//			SPI_ReceiveData(SPI2, &recdata, 1);
+//
+//			SPI_TransmitData_Polling(SPI2, &dummy3, 1);
+//
+//			SPI_ReceiveData(SPI2, &recdata, 1);
 
 
 			while(SPI_BSYCheck(SPI2))

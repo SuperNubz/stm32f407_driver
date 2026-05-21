@@ -83,6 +83,9 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPHA << SPI_CR1_CPHA;
 
 	pSPIHandle->pSPIx->CR1 = tempreg;
+
+	// add return here;
+	return 0;
 }
 
 
@@ -130,7 +133,7 @@ void SPI_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
 
 /*
  * @func							-	SPI_TransmitData_Polling
- * @desc							- 	Transmits data to a slave peripheral
+ * @desc							- 	Transmits data to a slave peripheral via polling
  *
  * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
  * @param [uint8_t *pTxBuffer]		-	Pointer to Data to be transmitted
@@ -142,6 +145,7 @@ void SPI_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
  * [note]
  *
  */
+
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 	while(len > 0){
 		while((pSPIx->SR & (1 << SPI_SR_TXE)) == TXBUFF_NOT_EMPTY){}
@@ -192,8 +196,20 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
 	return 0;
 }
 
-SPI_Interrupt_Handle_t SPI_int;
-
+/*
+ * @func							-	SPI_Transmit_IR
+ * @desc							- 	Transmits data to a slave peripheral via interrupt
+ *
+ * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
+ * @param [uint8_t *pTxBuffer]		-	Pointer to Data to be transmitted
+ * @param [uint32_t len]			-	Length of Data in byte
+ *
+ * @return							- 	none
+ *
+ *
+ * [note]
+ *
+ */
 uint8_t SPI_Transmit_IR(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 
 	// Enable TX interrupt
@@ -213,6 +229,12 @@ uint8_t SPI_Transmit_IR(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 	return 0;
 }
 
+
+/************************************************************************
+ * 																		*
+ * 							Other Functions								*
+ * 																		*
+ ************************************************************************/
 void SPI2_IRQHandler(void){
 	if(SPI_int.len == 0){
 		SPI_int.SPI.pSPIx->CR2 &= ~(1 << SPI_CR2_TXEIE);
@@ -222,8 +244,7 @@ void SPI2_IRQHandler(void){
 	SPI_int.data++;
 	SPI_int.len--;
 
-//	SPI_IRQHandling();
-//	SPI_IRQInterruptConfig(35, DISABLE);
+
 }
 
 /*

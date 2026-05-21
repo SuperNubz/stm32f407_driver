@@ -52,8 +52,6 @@ typedef enum{
 	DRV_INVALID_PARAM = -2,
 } drv_status_t;
 
-
-
 typedef enum {
 	SPI_DEVMODE_MASTER = 1,
 	SPI_DEVMODE_SLAVE = 0,
@@ -97,6 +95,13 @@ typedef enum {
 	CPHA_SECONDCLK = 1,
 } SPI_CPHA_t;
 
+
+typedef struct{
+	uint8_t *pRxBuffer;
+	uint32_t len;
+} SPI_params;
+
+
 /************************************************************************
  * 																		*
  * 									APIs								*
@@ -121,6 +126,7 @@ void SPI_DeInit(SPI_RegDef_t *pSPIx);
  */
 void SPI_TransmitData_Polling(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len);
 uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len);
+uint8_t SPI_TransmitData_Interrupt(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len);
 
 
 /*
