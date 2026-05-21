@@ -19,12 +19,6 @@
 #define RXBUFF_NOT_EMPTY 1
 #define TXBUFF_NOT_EMPTY 0
 
-typedef enum{
-	DRV_OK = 0,
-	DRV_ERROR = -1,
-	DRV_INVALID_PARAM = -2,
-} drv_status_t;
-
 /*
  * Configuration structure for SPIx peripheral
  */
@@ -46,6 +40,23 @@ typedef struct {
 	SPI_Config_t SPIConfig;
 } SPI_Handle_t;
 
+<<<<<<< HEAD
+=======
+typedef struct{
+	volatile uint8_t *data;
+	volatile uint8_t len;
+	SPI_Handle_t SPI;
+} SPI_Interrupt_Handle_t;
+
+typedef enum{
+	DRV_OK = 0,
+	DRV_ERROR = -1,
+	DRV_INVALID_PARAM = -2,
+} drv_status_t;
+
+
+
+>>>>>>> dbc4c6d747755605da6eebb15a48449f43a6de53
 typedef enum {
 	SPI_DEVMODE_MASTER = 1,
 	SPI_DEVMODE_SLAVE = 0,
@@ -94,7 +105,6 @@ typedef struct{
 	uint8_t *pRxBuffer;
 	uint32_t len;
 } SPI_params;
-
 
 
 /************************************************************************

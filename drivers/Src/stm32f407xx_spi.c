@@ -67,10 +67,10 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 		tempreg |= (1 << SPI_CR1_RXONLY);
 	}
 
-	// Config Data Frame Format (DFF)
+	// Config DATA FRAME FORMAT (DFF)
 	tempreg |= (pSPIHandle->SPIConfig.SPI_DFF << SPI_CR1_DFF);
 
-	// Config SClk Speed
+	// Config SClk SPEED
 	tempreg |= (pSPIHandle->SPIConfig.SPI_SclkSpeed << SPI_CR1_BR);
 
 	// Config MASTER OR SLAVE
@@ -79,13 +79,16 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	// Config CLOCK POLARITY
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPOL << SPI_CR1_CPOL;
 
-	// CONFIG CLOCK PHASE
+	// Config CLOCK PHASE
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPHA << SPI_CR1_CPHA;
 
 	pSPIHandle->pSPIx->CR1 = tempreg;
+<<<<<<< HEAD
 
 	// add return here;
 	return 0;
+=======
+>>>>>>> dbc4c6d747755605da6eebb15a48449f43a6de53
 }
 
 
@@ -125,11 +128,11 @@ void SPI_IRQInterruptHandling(uint8_t IRQPriority, uint8_t IRQNumber){
 	NVIC_IPR->IPR[irqpos] |= IRQPriority << shift;
 }
 
-void SPI_IRQHandling(SPI_Handle_t *pHandle){
+//void SPI_IRQHandling(SPI_Handle_t *pHandle){
 //	if(EXTI->PR & (1 << PinNumber)){
 //		EXTI->PR |= (1 << PinNumber);
 //	}
-}
+//}
 
 /*
  * @func							-	SPI_TransmitData_Polling
@@ -197,7 +200,7 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
 }
 
 /*
- * @func							-	SPI_TransmitData_Interrupt
+ * @func							-	SPI_Transmit_IR
  * @desc							- 	Transmits data to a slave peripheral via interrupt
  *
  * @param [SPI_RegDef_t *pSPIx]		-	Pointer to SPIx struct definition
@@ -210,24 +213,23 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
  * [note]
  *
  */
-a
-uint8_t SPI_TransmitData_Interrupt(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){	SPI_params spip arams;
+uint8_t SPI_Transmit_IR(SPI_RegDef_t *pSPIx, uint8_t *pTxBuffer, uint32_t len){
 
-	spiparams.len = len;
-	spiparams->pRxBuffer = pSPIx;
+	// Enable TX interrupt
+//	pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
 
-	pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
+	SPI_int.len = len;
+	SPI_int.data = pTxBuffer;
 
+	if(!(pSPIx->SR & (1 << SPI_SR_BSY))){
 
-	if((pSPIx->CR2 &= (1 << SPI_SR_TXE))){
+//		pSPIx->DR = *pTxBuffer;
+		SPI_int.SPI.pSPIx = pSPIx;
 
+		pSPIx->CR2 |= (1 << SPI_CR2_TXEIE);
 	}
 
 	return 0;
-}
-
-void SPI1_IRQHandler(void){
-
 }
 
 
@@ -236,6 +238,17 @@ void SPI1_IRQHandler(void){
  * 							Other Functions								*
  * 																		*
  ************************************************************************/
+void SPI2_IRQHandler(void){
+	if(SPI_int.len == 0){
+		SPI_int.SPI.pSPIx->CR2 &= ~(1 << SPI_CR2_TXEIE);
+		return;
+	}
+	SPI_int.SPI.pSPIx->DR = *SPI_int.data;
+	SPI_int.data++;
+	SPI_int.len--;
+
+
+}
 
 /*
  * @func							-	SPI_PeriphCtrl
@@ -270,6 +283,11 @@ void SPI_PeriphCtrl(SPI_RegDef_t *pSPIx, uint8_t En){
  * [note]
  *
  */
+
+
+/***********************************************************************************
+* OTHER Functions
+************************************************************************************/
 void SPI_SSIConfig(SPI_RegDef_t *pSPIx, uint8_t En){
 	if(En == ENABLE)
 		pSPIx->SR |= (1 << SPI_CR1_SSI);
