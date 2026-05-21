@@ -40,8 +40,6 @@ typedef struct {
 	SPI_Config_t SPIConfig;
 } SPI_Handle_t;
 
-<<<<<<< HEAD
-=======
 typedef struct{
 	volatile uint8_t *data;
 	volatile uint8_t len;
@@ -54,9 +52,6 @@ typedef enum{
 	DRV_INVALID_PARAM = -2,
 } drv_status_t;
 
-
-
->>>>>>> dbc4c6d747755605da6eebb15a48449f43a6de53
 typedef enum {
 	SPI_DEVMODE_MASTER = 1,
 	SPI_DEVMODE_SLAVE = 0,

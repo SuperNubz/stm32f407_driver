@@ -83,12 +83,9 @@ uint8_t SPI_Init(SPI_Handle_t *pSPIHandle){
 	tempreg |= pSPIHandle->SPIConfig.SPI_CPHA << SPI_CR1_CPHA;
 
 	pSPIHandle->pSPIx->CR1 = tempreg;
-<<<<<<< HEAD
 
 	// add return here;
 	return 0;
-=======
->>>>>>> dbc4c6d747755605da6eebb15a48449f43a6de53
 }
 
 
