@@ -210,9 +210,8 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
  * [note]
  *
  */
-
-uint8_t SPI_TransmitData_Interrupt(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
-	SPI_params spiparams;
+a
+uint8_t SPI_TransmitData_Interrupt(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){	SPI_params spip arams;
 
 	spiparams.len = len;
 	spiparams->pRxBuffer = pSPIx;
