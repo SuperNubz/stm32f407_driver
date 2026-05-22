@@ -195,7 +195,7 @@ typedef struct
 
 
 /*
-*   Peripheral Registers Struct Definition for SPIx
+*   Peripheral Register Struct Definition for SPIx
 */
 typedef struct{
 	volatile uint32_t CR1;
@@ -208,6 +208,23 @@ typedef struct{
 	volatile uint32_t I2SCFGR;
 	volatile uint32_t I2SPR;
 } SPI_RegDef_t;
+
+
+/*
+*   Peripheral Register Struct Definition for I2Cx
+*/
+typedef struct{
+	volatile uint32_t CR1;
+	volatile uint32_t CR2;
+	volatile uint32_t OAR1;
+	volatile uint32_t OAR2;
+	volatile uint32_t DR;
+	volatile uint32_t SR1;
+	volatile uint32_t SR2;
+	volatile uint32_t TRISE;
+	volatile uint32_t FLTR;
+}I2C_Regdef_t;
+
 
 /*
 * Peripheral Register Struct Definition for RCC
