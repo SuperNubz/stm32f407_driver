@@ -472,6 +472,37 @@ typedef struct{
 #define SPI_SR_FRE						8
 
 
+/***********************************************************************************
+* BIT POSITION definition FOR I2C Peripheral
+************************************************************************************/
+/* I2C CLOCK REGISTER 1 (CR1) */
+#define I2C_CR1_SWRST_MSK				15
+#define I2C_CR1_ALERT_MSK				13
+#define I2C_CR1_PEC_MSK					12
+#define I2C_CR1_POS_MSK					11
+#define I2C_CR1_ACK_MSK					10
+#define I2C_CR1_STOP_MSK				9
+#define I2C_CR1_START_MSK				8
+#define I2C_CR1_NOSTRETCH_MSK			7
+#define I2C_CR1_ENGC_MSK				6
+#define I2C_CR1_ENPEC_MSK				5
+#define I2C_CR1_ENARP_MSK				4
+#define I2C_CR1_SMBTYPE_MSK				3
+#define I2C_CR1_SMBUS_MSK				1
+#define I2C_CR1_PE_MSK					0
+
+/* I2C CLOCK REGISTER 2 (CR2) */
+#define I2C_CR2_LAST_MSK				12
+#define I2C_CR2_DMAEN_MSK				11
+#define I2C_CR2_ITBUFEN_MSK				10
+#define I2C_CR2_ITEVEN_MSK				9
+#define I2C_CR2_ITEREN_MSK				8
+#define I2C_CR2_FREQ_MSK				0
+
+/* I2C CLOCK CONTROL REGISTER (CCR) */
+#define I2C_CCR_FS_MSK					15
+#define I2C_CR2_DUTY_MSK				14
+#define I2C_CR2_CCR_MSK					0
 
 /***********************************************************************************
 * OTHER Macros

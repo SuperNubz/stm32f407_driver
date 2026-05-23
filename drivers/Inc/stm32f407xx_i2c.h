@@ -10,6 +10,10 @@
 
 #include "stm32f407xx.h"
 
+typedef struct{
 
+
+
+}I2C_Config_t;
 
 #endif /* STM32F407XX_I2C_H_ */
