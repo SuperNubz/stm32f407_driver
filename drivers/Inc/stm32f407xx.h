@@ -389,6 +389,13 @@ typedef struct{
 #define I2C3_PCLK_EN()   (RCC->APB1ENR |= (1 << 23))
 
 /*
+* Macros for DISABLING I2Cx peripheral clock
+*/
+#define I2C1_PCLK_DIS()   (RCC->APB1ENR &= ~(1 << 21))
+#define I2C2_PCLK_DIS()   (RCC->APB1ENR &= ~(1 << 22))
+#define I2C3_PCLK_DIS()   (RCC->APB1ENR &= ~(1 << 23))
+
+/*
 * Macros for ENABLING SPIx peripheral clock
 */
 #define SPI1_PCLK_EN()   (RCC->APB2ENR |= (1 << 12))
@@ -484,52 +491,52 @@ typedef struct{
 * BIT POSITION definition FOR I2C Peripheral
 ************************************************************************************/
 /* I2C CLOCK REGISTER 1 (CR1) */
-#define I2C_CR1_SWRST_MSK				15
-#define I2C_CR1_ALERT_MSK				13
-#define I2C_CR1_PEC_MSK					12
-#define I2C_CR1_POS_MSK					11
-#define I2C_CR1_ACK_MSK					10
-#define I2C_CR1_STOP_MSK				9
-#define I2C_CR1_START_MSK				8
-#define I2C_CR1_NOSTRETCH_MSK			7
-#define I2C_CR1_ENGC_MSK				6
-#define I2C_CR1_ENPEC_MSK				5
-#define I2C_CR1_ENARP_MSK				4
-#define I2C_CR1_SMBTYPE_MSK				3
-#define I2C_CR1_SMBUS_MSK				1
-#define I2C_CR1_PE_MSK					0
+#define I2C_CR1_SWRST				15
+#define I2C_CR1_ALERT				13
+#define I2C_CR1_PEC					12
+#define I2C_CR1_POS					11
+#define I2C_CR1_ACK					10
+#define I2C_CR1_STOP				9
+#define I2C_CR1_START				8
+#define I2C_CR1_NOSTRETCH			7
+#define I2C_CR1_ENGC				6
+#define I2C_CR1_ENPEC				5
+#define I2C_CR1_ENARP				4
+#define I2C_CR1_SMBTYPE				3
+#define I2C_CR1_SMBUS				1
+#define I2C_CR1_PE					0
 
 /* I2C CLOCK REGISTER 2 (CR2) */
-#define I2C_CR2_LAST_MSK				12
-#define I2C_CR2_DMAEN_MSK				11
-#define I2C_CR2_ITBUFEN_MSK				10
-#define I2C_CR2_ITEVEN_MSK				9
-#define I2C_CR2_ITEREN_MSK				8
-#define I2C_CR2_FREQ_MSK				0
+#define I2C_CR2_LAST				12
+#define I2C_CR2_DMAEN				11
+#define I2C_CR2_ITBUFEN				10
+#define I2C_CR2_ITEVEN				9
+#define I2C_CR2_ITEREN				8
+#define I2C_CR2_FREQ				0
 
 /* I2C STARTUS REGISTER 1 (SR1) */
-#define I2C_SR1_SMBALERT_MSK			15
-#define I2C_SR1_TIMOUT_MSK				14
-#define I2C_SR1_PECERR_MSK				12
-#define I2C_SR1_OVR_MSK					11
-#define I2C_SR1_AF_MSK					10
-#define I2C_SR1_ARLO_MSK				9
-#define I2C_SR1_BERR_MSK				8
-#define I2C_SR1_TXE_MSK					7
-#define I2C_SR1_RXNE_MSK				6
-#define I2C_SR1_STPF_MSK				4
-#define I2C_SR1_ADD10_MSK				3
-#define I2C_SR1_BTF_MSK					2
-#define I2C_SR1_ADDR_MSK				1
-#define I2C_SR1_SB_MSK					0
+#define I2C_SR1_SMBALERT			15
+#define I2C_SR1_TIMOUT				14
+#define I2C_SR1_PECERR				12
+#define I2C_SR1_OVR					11
+#define I2C_SR1_AF					10
+#define I2C_SR1_ARLO				9
+#define I2C_SR1_BERR				8
+#define I2C_SR1_TXE					7
+#define I2C_SR1_RXNE				6
+#define I2C_SR1_STPF				4
+#define I2C_SR1_ADD10				3
+#define I2C_SR1_BTF					2
+#define I2C_SR1_ADDR				1
+#define I2C_SR1_SB					0
 
 /* I2C CLOCK CONTROL REGISTER (CCR) */
-#define I2C_CCR_FS_MSK					15
-#define I2C_CCR_DUTY_MSK				14
-#define I2C_CCR_CCR_MSK					0
+#define I2C_CCR_FS					15
+#define I2C_CCR_DUTY				14
+#define I2C_CCR_CCR					0
 
 /* I2C MAXIMUM RISE TIME REGISTER (TRISE) */
-
+#define I2C_TRISE					0
 
 
 

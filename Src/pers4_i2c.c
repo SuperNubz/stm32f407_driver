@@ -38,49 +38,14 @@ void I2C_GPIO_Init(void){
 	I2C_Handle_t I2CPin;
 	I2CPin.pI2Cx = I2C1;
 
-	i2c_init_basic(&I2CPin);
-}
+	I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
+	I2CPin.I2CConfig.ClkFreq = 2;
+	I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
+	I2CPin.I2CConfig.CCR = 10;
+	I2CPin.I2CConfig.TRISE = 3;
 
-void SPI_GPIO_Init(void){
-	GPIO_Handle_t GPIOPins;
-
-	GPIOPins.pGPIOx = GPIOB;
-	GPIOPins.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_ALTFN;
-	GPIOPins.GPIO_PinConfig.GPIO_PinAltFuncMode = 5;
-	GPIOPins.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_PUSHPULL;
-	GPIOPins.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
-	GPIOPins.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
-
-	// NSS
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;		// CH4
-	GPIO_Init(&GPIOPins);
-
-	// SCLK
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_13;		// CH2
-	GPIO_Init(&GPIOPins);
-
-	// MOSI
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_15;		// CH3
-	GPIO_Init(&GPIOPins);
-
-	// MISO -> We don't need to configure since we only need to send M -> S and not M -> S
-	GPIOPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;		// CH5
-	GPIO_Init(&GPIOPins);
-}
-
-void SPI_SPI_Init(void){
-	SPI_Handle_t SPIPin;
-
-	SPIPin.pSPIx = SPI2;
-	SPIPin.SPIConfig.SPI_DeviceMode = SPI_DEVMODE_MASTER;
-	SPIPin.SPIConfig.SPI_BusConfig = SPI_FULL_DUPLEX;
-	SPIPin.SPIConfig.SPI_SclkSpeed = SPI_CLK_DIV8;
-	SPIPin.SPIConfig.SPI_DFF = SPI_DFF_8BITS;
-	SPIPin.SPIConfig.SPI_CPOL = CPOL_LOW;
-	SPIPin.SPIConfig.SPI_CPHA = CPHA_FIRSTCLK;
-	SPIPin.SPIConfig.SPI_SSM = SPI_SSM_DIS;
-
-	SPI_Init(&SPIPin);
+	i2c_init(&I2CPin);
+//	i2c_init_basic(&I2CPin);
 }
 
 void BUTTON_init(void){
@@ -118,15 +83,27 @@ int main(void){
 
 	I2C_GPIO_Init();
 
+	uint8_t btnval, btnvalcurr = 1;
 
 	while(1){
-		while(GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0)){
+//		if(GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0)){
+//			GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
+//			delay_ms(200);
+//
+//			i2c_transmit_polling(I2C1, 1, &data, addr);
+
+//			i2c_periph_clk_en(I2C1, DISABLE);
+//		}
+
+		btnval = GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0);
+		if(btnval != btnvalcurr){
 			GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
-			delay_ms(100);
-
 			i2c_transmit_polling(I2C1, 1, &data, addr);
-
 		}
+		btnvalcurr = GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0);
+
+		delay_ms(100);
+
 	}
 
 	return 0;
