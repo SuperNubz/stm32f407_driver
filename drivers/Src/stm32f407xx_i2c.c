@@ -17,6 +17,14 @@ void i2c_periph_clk_en(I2C_RegDef_t *pI2C, uint8_t En){
 	}
 }
 
+void i2c_init(I2C_Handle_t *pI2CHandle){
+	uint32_t temp = 0;
+
+	if(pI2CHandle->I2CConfig.Mode == I2C_MODE_MASTER){
+		temp |=
+	}
+}
+
 void i2c_init_basic(I2C_Handle_t *pI2CHandle){
 	i2c_periph_clk_en(pI2CHandle->pI2Cx, ENABLE);
 
@@ -47,8 +55,10 @@ void i2c_init_basic(I2C_Handle_t *pI2CHandle){
 void i2c_transmit_polling(I2C_RegDef_t *pI2Cx, uint8_t len, uint8_t *data, uint8_t addr){
 
 	// Wait until Start condition is generated
-	while((pI2Cx->SR1 & (1 << I2C_SR1_SB_MSK))){}
+	while(!(pI2Cx->SR1 & (1 << I2C_SR1_SB_MSK))){}
 
 	// Send the I2C address
 	pI2Cx->DR = (addr << 1) | 0;
+
+	i2c_periph_clk_en(pI2Cx, DISABLE);
 }
