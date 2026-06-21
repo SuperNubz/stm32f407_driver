@@ -74,7 +74,7 @@ void LED_init(void){
 }
 
 int main(void){
-	uint8_t addr = 0x14;
+	uint8_t addr = 0x55;
 	uint8_t data = 30;
 
 	LED_init();
@@ -86,14 +86,6 @@ int main(void){
 	uint8_t btnval, btnvalcurr = 1;
 
 	while(1){
-//		if(GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0)){
-//			GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
-//			delay_ms(200);
-//
-//			i2c_transmit_polling(I2C1, 1, &data, addr);
-
-//			i2c_periph_clk_en(I2C1, DISABLE);
-//		}
 
 		btnval = GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0);
 		if(btnval != btnvalcurr){

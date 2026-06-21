@@ -43,7 +43,7 @@ void i2c_init(I2C_Handle_t *pI2CHandle){
 		tempCCR &= ~(1 << I2C_CCR_CCR);
 		if(pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_STANDARD){
 			tempCCR |= (I2C_MASTERMODE_STANDARD << I2C_CCR_FS);
-			// Populate Clocl Control Register (CCR)
+			// Populate Clock Control Register (CCR)
 			tempCCR |= (pI2CHandle->I2CConfig.CCR << I2C_CCR_CCR);
 		} else if (pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_FAST){
 			tempCCR |= (I2C_MASTERMODE_FAST << I2C_CCR_FS);
@@ -107,7 +107,15 @@ void i2c_transmit_polling(I2C_RegDef_t *pI2Cx, uint8_t len, uint8_t *data, uint8
 	while(!(pI2Cx->SR1 & (1 << I2C_SR1_SB))){}
 
 	// Send the I2C address
-	pI2Cx->DR = (addr << 1) | 0;
+	pI2Cx->DR = ((addr << 1) | 0) | (1 << 8);
 
-	pI2Cx->CR1 &= ~(1 << I2C_CR1_PE);
+	// Disable the peripheral
+//	pI2Cx->CR1 &= ~(1 << I2C_CR1_PE);
+
+	// Disable start generation
+//	pI2Cx->CR1 &= ~(1 << I2C_CR1_START);
+}
+
+void i2c_transmit_interrupt(I2C_RegDef_t *pI2Cx, uint8_t *data, uint8_t len, uint8_t addr){
+
 }
