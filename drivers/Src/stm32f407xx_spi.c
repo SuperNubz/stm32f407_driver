@@ -196,6 +196,8 @@ uint8_t SPI_ReceiveData(SPI_RegDef_t *pSPIx, uint8_t *pRxBuffer, uint32_t len){
 	return 0;
 }
 
+SPI_Interrupt_Handle_t SPI_int;
+
 /*
  * @func							-	SPI_Transmit_IR
  * @desc							- 	Transmits data to a slave peripheral via interrupt

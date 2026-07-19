@@ -216,7 +216,7 @@ uint8_t GPIO_ReadFromInputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber){
 	value = (uint8_t)((pGPIOx->IDR >> PinNumber) & 0x1);
 
 	return value;
-}
+ }
 
 /*
  * [func]				-	GPIO_ReadFromInputPort

@@ -195,7 +195,7 @@ typedef struct
 
 
 /*
-*   Peripheral Registers Struct Definition for SPIx
+*   Peripheral Register Struct Definition for SPIx
 */
 typedef struct{
 	volatile uint32_t CR1;
@@ -208,6 +208,24 @@ typedef struct{
 	volatile uint32_t I2SCFGR;
 	volatile uint32_t I2SPR;
 } SPI_RegDef_t;
+
+
+/*
+*   Peripheral Register Struct Definition for I2Cx
+*/
+typedef struct{
+	volatile uint32_t CR1;
+	volatile uint32_t CR2;
+	volatile uint32_t OAR1;
+	volatile uint32_t OAR2;
+	volatile uint32_t DR;
+	volatile uint32_t SR1;
+	volatile uint32_t SR2;
+	volatile uint32_t CCR;
+	volatile uint32_t TRISE;
+	volatile uint32_t FLTR;
+}I2C_RegDef_t;
+
 
 /*
 * Peripheral Register Struct Definition for RCC
@@ -327,6 +345,13 @@ typedef struct{
 #define SPI6 ((SPI_RegDef_t*)SPI6_BASEADDR)
 
 /*
+ * I2C Peripheral Definition
+ */
+#define I2C1 ((I2C_RegDef_t*)I2C1_BASEADDR)
+#define I2C2 ((I2C_RegDef_t*)I2C2_BASEADDR)
+#define I2C3 ((I2C_RegDef_t*)I2C3_BASEADDR)
+
+/*
 * Macros for ENABLING GPIOx peripheral clock
 */
 #define GPIOA_PCLK_EN()   (RCC->AHB1ENR |= (1 << 0))
@@ -362,6 +387,13 @@ typedef struct{
 #define I2C1_PCLK_EN()   (RCC->APB1ENR |= (1 << 21))
 #define I2C2_PCLK_EN()   (RCC->APB1ENR |= (1 << 22))
 #define I2C3_PCLK_EN()   (RCC->APB1ENR |= (1 << 23))
+
+/*
+* Macros for DISABLING I2Cx peripheral clock
+*/
+#define I2C1_PCLK_DIS()   (RCC->APB1ENR &= ~(1 << 21))
+#define I2C2_PCLK_DIS()   (RCC->APB1ENR &= ~(1 << 22))
+#define I2C3_PCLK_DIS()   (RCC->APB1ENR &= ~(1 << 23))
 
 /*
 * Macros for ENABLING SPIx peripheral clock
@@ -455,6 +487,61 @@ typedef struct{
 #define SPI_SR_FRE						8
 
 
+/***********************************************************************************
+* BIT POSITION definition FOR I2C Peripheral
+************************************************************************************/
+/* I2C CLOCK REGISTER 1 (CR1) */
+#define I2C_CR1_SWRST				15
+#define I2C_CR1_ALERT				13
+#define I2C_CR1_PEC					12
+#define I2C_CR1_POS					11
+#define I2C_CR1_ACK					10
+#define I2C_CR1_STOP				9
+#define I2C_CR1_START				8
+#define I2C_CR1_NOSTRETCH			7
+#define I2C_CR1_ENGC				6
+#define I2C_CR1_ENPEC				5
+#define I2C_CR1_ENARP				4
+#define I2C_CR1_SMBTYPE				3
+#define I2C_CR1_SMBUS				1
+#define I2C_CR1_PE					0
+
+/* I2C CLOCK REGISTER 2 (CR2) */
+#define I2C_CR2_LAST				12
+#define I2C_CR2_DMAEN				11
+#define I2C_CR2_ITBUFEN				10
+#define I2C_CR2_ITEVEN				9
+#define I2C_CR2_ITEREN				8
+#define I2C_CR2_FREQ				0
+
+/* I2C STARTUS REGISTER 1 (SR1) */
+#define I2C_SR1_SMBALERT			15
+#define I2C_SR1_TIMOUT				14
+#define I2C_SR1_PECERR				12
+#define I2C_SR1_OVR					11
+#define I2C_SR1_AF					10
+#define I2C_SR1_ARLO				9
+#define I2C_SR1_BERR				8
+#define I2C_SR1_TXE					7
+#define I2C_SR1_RXNE				6
+#define I2C_SR1_STPF				4
+#define I2C_SR1_ADD10				3
+#define I2C_SR1_BTF					2
+#define I2C_SR1_ADDR				1
+#define I2C_SR1_SB					0
+
+/* I2C STARTUS REGISTER 1 (SR2) */
+#define I2C_SR2_BUSY				1
+
+/* I2C CLOCK CONTROL REGISTER (CCR) */
+#define I2C_CCR_FS					15
+#define I2C_CCR_DUTY				14
+#define I2C_CCR_CCR					0
+
+/* I2C MAXIMUM RISE TIME REGISTER (TRISE) */
+#define I2C_TRISE					0
+
+
 
 /***********************************************************************************
 * OTHER Macros
@@ -463,6 +550,7 @@ typedef struct{
 
 #include "stm32f407xx_gpio.h"
 #include "stm32f407xx_spi.h"
+#include "stm32f407xx_i2c.h"
 
 
 #endif /* STM32F407XX_H_ */
