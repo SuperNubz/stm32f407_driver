@@ -27,7 +27,14 @@ typedef struct{
 typedef struct{
 	uint8_t addr;
 	uint8_t *data;
-	uint8_t len;
+	uint32_t len;
+	I2C_Handle_t i2c;
+	// For  Interrupt
+	uint8_t SB;
+	uint8_t ADDR;
+	uint8_t ADD10;
+	uint8_t STOPF;
+	uint8_t BTF;
 } I2C_Data_ir;
 
 /*
@@ -46,17 +53,13 @@ typedef enum{
 	I2C_MASTERMODE_FAST = 1,
 } I2C_MasterMode_t;
 
-//typedef enum{
-//	2MHZ = 2,
-//
-//} I2C_ClkFreq_t;
-
-
 
 void i2c_periph_clk_en(I2C_RegDef_t *pI2C, uint8_t En);
 void i2c_init(I2C_Handle_t *pI2CHandle);
 void i2c_init_basic(I2C_Handle_t *pI2CHandle);
-void i2c_transmit_polling(I2C_RegDef_t *pI2Cx, uint8_t len, uint8_t *data, uint8_t addr);
-void i2c_transmit_interrupt(I2C_RegDef_t *pI2Cx, uint8_t *data, uint8_t len, uint8_t addr);
+void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr);
+void i2c_disable(I2C_RegDef_t *pI2Cx);
+void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr);
+void I2C_IRQInterruptConfig(uint8_t IRQNumber, uint8_t en);
 
 #endif /* STM32F407XX_I2C_H_ */

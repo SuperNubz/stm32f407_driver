@@ -6,7 +6,6 @@
  */
 #include "stm32f407xx_i2c.h"
 
-
 void i2c_periph_clk_en(I2C_RegDef_t *pI2C, uint8_t En){
 	if(En == ENABLE){
 		if(pI2C == I2C1){
@@ -56,13 +55,13 @@ void i2c_init(I2C_Handle_t *pI2CHandle){
 		tempTRISE |= (pI2CHandle->I2CConfig.TRISE << I2C_TRISE);
 
 		// Clear PE and Start Condition bits
-		tempCR1 &= (1 << I2C_CR1_PE);
-		tempCR1 &= (1 << I2C_CR1_START);
+		tempCR1 &= ~(1 << I2C_CR1_PE);
+		tempCR1 &= ~(1 << I2C_CR1_START);
 
 		// Enable Peripheral
 		tempCR1 |= (1 << I2C_CR1_PE);
 		// Generate start condition
-		tempCR1 |= (1 << I2C_CR1_START);
+//		tempCR1 |= (1 << I2C_CR1_START);
 	}
 
 	pI2CHandle->pI2Cx->CR2 = tempCR2;
@@ -101,21 +100,71 @@ void i2c_init_basic(I2C_Handle_t *pI2CHandle){
 
 }
 
-void i2c_transmit_polling(I2C_RegDef_t *pI2Cx, uint8_t len, uint8_t *data, uint8_t addr){
+void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr){
 
 	// Wait until Start condition is generated
-	while(!(pI2Cx->SR1 & (1 << I2C_SR1_SB))){}
+	uint32_t dummyread;
 
-	// Send the I2C address
-	pI2Cx->DR = ((addr << 1) | 0) | (1 << 8);
+	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START);
 
-	// Disable the peripheral
-//	pI2Cx->CR1 &= ~(1 << I2C_CR1_PE);
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_SB))){}
 
-	// Disable start generation
-//	pI2Cx->CR1 &= ~(1 << I2C_CR1_START);
+	pI2CHandle->pI2Cx->DR = (addr << 1);
+
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_ADDR)));
+
+	dummyread = pI2CHandle->pI2Cx->SR1;
+	dummyread = pI2CHandle->pI2Cx->SR2;
+
+	while(!(pI2CHandle->pI2Cx->SR1  & (1 << I2C_SR1_TXE)));
+
+	while(len > 1){
+		pI2CHandle->pI2Cx->DR = *data;
+		while(!(pI2CHandle->pI2Cx->SR1  & (1 << I2C_SR1_TXE)));
+		len--;
+		data++;
+
+	}
+
+	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_STOP);
 }
 
-void i2c_transmit_interrupt(I2C_RegDef_t *pI2Cx, uint8_t *data, uint8_t len, uint8_t addr){
+I2C_Data_ir I2C_Data;
+void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr){
 
+	I2C_InterruptConfig(31, ENABLE);
+
+	I2C_Data.len = len;
+	I2C_Data.addr = addr;
+	I2C_Data.data = data;
+
+	// Enable Interrupt
+	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITEVEN);
+
+	// Generate a Start Condition
+	I2C_Data.SB = (pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START));
+	I2C_Data.i2c.pI2Cx = pI2CHandle->pI2Cx;
 }
+
+void i2c_disable(I2C_RegDef_t *pI2Cx){
+	pI2Cx->CR1 &= ~(1 << I2C_CR1_PE);
+}
+
+void I2C_IRQInterruptConfig(uint8_t IRQNumber, uint8_t en){
+	uint8_t number = IRQNumber / 32;
+	uint8_t position = IRQNumber % 8;
+
+	if(en == ENABLE){
+		NVIC_ISER->ISER[number] |= (1 << position);
+	} else if (en == DISABLE){
+		NVIC_ISER->ISER[number] &= ~(1 << position);
+	}
+};
+void I2C_IRQInterruptHandling(uint8_t IRQNumber);
+
+void I2C1_EV_IRQHandler(){
+	uint32_t dummy;
+	dummy = I2C_Data.i2c.pI2Cx->SR1;
+	dummy = I2C_Data.i2c.pI2Cx->SR2;
+}
+

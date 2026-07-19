@@ -530,6 +530,9 @@ typedef struct{
 #define I2C_SR1_ADDR				1
 #define I2C_SR1_SB					0
 
+/* I2C STARTUS REGISTER 1 (SR2) */
+#define I2C_SR2_BUSY				1
+
 /* I2C CLOCK CONTROL REGISTER (CCR) */
 #define I2C_CCR_FS					15
 #define I2C_CCR_DUTY				14
