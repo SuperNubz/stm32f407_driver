@@ -61,5 +61,6 @@ void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data,
 void i2c_disable(I2C_RegDef_t *pI2Cx);
 void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr);
 void I2C_IRQInterruptConfig(uint8_t IRQNumber, uint8_t en);
+void I2C_IRQInterruptHandling(uint8_t IRQNumber);
 
 #endif /* STM32F407XX_I2C_H_ */

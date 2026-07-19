@@ -132,7 +132,7 @@ void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data,
 I2C_Data_ir I2C_Data;
 void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr){
 
-	I2C_InterruptConfig(31, ENABLE);
+	I2C_IRQInterruptConfig(31, ENABLE);
 
 	I2C_Data.len = len;
 	I2C_Data.addr = addr;
@@ -143,7 +143,10 @@ void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *dat
 
 	// Generate a Start Condition
 	I2C_Data.SB = (pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START));
-	I2C_Data.i2c.pI2Cx = pI2CHandle->pI2Cx;
+//	I2C_Data.i2c.pI2Cx = pI2CHandle->pI2Cx;
+
+	pI2CHandle->pI2Cx->DR = addr;
+
 }
 
 void i2c_disable(I2C_RegDef_t *pI2Cx){
@@ -152,7 +155,7 @@ void i2c_disable(I2C_RegDef_t *pI2Cx){
 
 void I2C_IRQInterruptConfig(uint8_t IRQNumber, uint8_t en){
 	uint8_t number = IRQNumber / 32;
-	uint8_t position = IRQNumber % 8;
+	uint8_t position = IRQNumber % 32;
 
 	if(en == ENABLE){
 		NVIC_ISER->ISER[number] |= (1 << position);
@@ -160,11 +163,18 @@ void I2C_IRQInterruptConfig(uint8_t IRQNumber, uint8_t en){
 		NVIC_ISER->ISER[number] &= ~(1 << position);
 	}
 };
-void I2C_IRQInterruptHandling(uint8_t IRQNumber);
+void I2C_IRQInterruptHandling(uint8_t IRQNumber){
+
+};
 
 void I2C1_EV_IRQHandler(){
 	uint32_t dummy;
+	if(I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_SB)){
+		dummy = I2C_Data.i2c.pI2Cx->SR1;
+		return;
+	}
 	dummy = I2C_Data.i2c.pI2Cx->SR1;
 	dummy = I2C_Data.i2c.pI2Cx->SR2;
+	return;
 }
 
