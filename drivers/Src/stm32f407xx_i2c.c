@@ -140,12 +140,13 @@ void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *dat
 
 	// Enable Interrupt
 	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITEVEN);
+	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITBUFEN);
 
 	// Generate a Start Condition
 	I2C_Data.SB = (pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START));
-//	I2C_Data.i2c.pI2Cx = pI2CHandle->pI2Cx;
+	I2C_Data.i2c.pI2Cx = pI2CHandle->pI2Cx;
 
-	pI2CHandle->pI2Cx->DR = addr;
+//	pI2CHandle->pI2Cx->DR = addr;
 
 }
 
@@ -171,10 +172,26 @@ void I2C1_EV_IRQHandler(){
 	uint32_t dummy;
 	if(I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_SB)){
 		dummy = I2C_Data.i2c.pI2Cx->SR1;
+		I2C_Data.i2c.pI2Cx->DR = (I2C_Data.addr << 1);
 		return;
 	}
-	dummy = I2C_Data.i2c.pI2Cx->SR1;
-	dummy = I2C_Data.i2c.pI2Cx->SR2;
+		else if ((I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_ADDR)) && (I2C_Data.i2c.pI2Cx->SR1 & ~(1 << I2C_SR1_TXE))){
+		dummy = I2C_Data.i2c.pI2Cx->SR1;
+		dummy = I2C_Data.i2c.pI2Cx->SR2;
+		I2C_Data.i2c.pI2Cx->DR = *(I2C_Data.data);
+		I2C_Data.len--;
+		I2C_Data.data++;
+		return;
+	}
+		else if((I2C_Data.len > 0) && (I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_TXE))){
+			I2C_Data.i2c.pI2Cx->DR = *(I2C_Data.data);
+			I2C_Data.len--;
+			I2C_Data.data++;
+			return;
+	}	else if ( (I2C_Data.len <= 0)){
+		I2C_Data.i2c.pI2Cx->CR1 |= (1 << I2C_CR1_STOP);
+	}
+
 	return;
 }
 
