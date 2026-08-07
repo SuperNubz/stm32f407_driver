@@ -6,6 +6,10 @@
  */
 #include "stm32f407xx_i2c.h"
 
+/*
+ * Helper Functions
+ */
+
 void i2c_periph_clk_en(I2C_RegDef_t *pI2C, uint8_t En){
 	if(En == ENABLE){
 		if(pI2C == I2C1){
@@ -25,6 +29,29 @@ void i2c_periph_clk_en(I2C_RegDef_t *pI2C, uint8_t En){
 		}
 	}
 }
+
+static void start_en(I2C_RegDef_t *pI2C, uint8_t En){
+	if(En == ENABLE){
+		pI2C->CR1 |= (1 << I2C_CR1_START);
+	} else {
+		pI2C->CR1 &= ~(1 << I2C_CR1_START);
+	}
+}
+
+static void stop_en(I2C_RegDef_t *pI2C, uint8_t En){
+	if (En == ENABLE){
+		pI2C->CR1 |= (1 << I2C_CR1_STOP);
+	}
+}
+
+static void gen_ack(I2C_RegDef_t *pI2C, uint8_t En){
+	if (En == ENABLE){
+		pI2C->CR1 |= (1 << I2C_CR1_ACK);
+	} else {
+		pI2C->CR1 &= ~(1 << I2C_CR1_ACK);
+	}
+}
+
 
 void i2c_init(I2C_Handle_t *pI2CHandle){
 	uint32_t tempCR1 = 0;
@@ -127,6 +154,83 @@ void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data,
 	}
 
 	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_STOP);
+}
+
+
+void i2c_receive_polling_byte(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr){
+	uint32_t dummyread;
+	uint32_t data;
+
+	start_en(pI2CHandle->pI2Cx, ENABLE);
+
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_SB)));
+
+	// CLEAR SB = 1
+	dummyread = pI2CHandle->pI2Cx->SR1;
+
+	// SEND ADDR + READ
+	pI2CHandle->pI2Cx->DR = (addr << 1) | 1;
+
+	// WAIT FOR ADDR = 1
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_ADDR)));
+
+	// ACK DISABLE
+	gen_ack(pI2CHandle->pI2Cx, DISABLE);
+
+	// CLEAR ADDR = 1
+	dummyread = pI2CHandle->pI2Cx->SR1;
+	dummyread = pI2CHandle->pI2Cx->SR2;
+
+	// WAIT UNTIL THERE'S DATA IN RX BUFFER
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_RXNE)));
+
+	// READ DATA
+	data = pI2CHandle->pI2Cx->DR;
+
+	// STOP REQUEST
+	stop_en(pI2CHandle->pI2Cx, ENABLE);
+
+}
+
+void i2c_receive_polling_2bytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr){
+	uint32_t dummyread;
+	uint32_t data;
+	uint32_t data2;
+
+	start_en(pI2CHandle->pI2Cx, ENABLE);
+
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_SB)));
+
+	// CLEAR SB = 1
+	dummyread = pI2CHandle->pI2Cx->SR1;
+
+	// SEND ADDR + READ
+	pI2CHandle->pI2Cx->DR = (addr << 1) | 1;
+
+	// WAIT FOR ADDR = 1
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_ADDR)));
+
+	// ACK DISABLE
+	gen_ack(pI2CHandle->pI2Cx, DISABLE);
+
+	// SET POS HIGH
+	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_POS);
+
+	// CLEAR ADDR
+	dummyread = pI2CHandle->pI2Cx->SR1;
+	dummyread = pI2CHandle->pI2Cx->SR2;
+
+	// WAIT UNTIL BTF = 1
+	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_BTF)));
+
+	// STOP REQUEST
+	stop_en(pI2CHandle->pI2Cx, ENABLE);
+
+	// READ DATA
+	data = pI2CHandle->pI2Cx->DR;
+	data2 = pI2CHandle->pI2Cx->DR;
+
+
 }
 
 I2C_Data_ir I2C_Data;
