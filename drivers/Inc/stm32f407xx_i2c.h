@@ -54,10 +54,22 @@ typedef enum{
 } I2C_MasterMode_t;
 
 
+/*
+ * Helper Functions
+ */
 void i2c_periph_clk_en(I2C_RegDef_t *pI2C, uint8_t En);
+static void start_en(I2C_RegDef_t *pI2C, uint8_t En);
+static void stop_en(I2C_RegDef_t *pI2C, uint8_t En);
+static void gen_ack(I2C_RegDef_t *pI2C, uint8_t En);
+
 void i2c_init(I2C_Handle_t *pI2CHandle);
 void i2c_init_basic(I2C_Handle_t *pI2CHandle);
 void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr);
+
+void i2c_receive_polling_byte(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr);
+void i2c_receive_polling_2bytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr);
+void i2c_receive_polling_nbytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr);
+//void i2c_receive_polling(I2C_Handle_t *pI2CHandle, uint8_t *rxBuf, uint32_t len, uint8_t addr);
 void i2c_disable(I2C_RegDef_t *pI2Cx);
 void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr);
 void I2C_IRQInterruptConfig(uint8_t IRQNumber, uint8_t en);
