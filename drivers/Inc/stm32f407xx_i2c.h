@@ -68,7 +68,10 @@ void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data,
 
 void i2c_receive_polling_byte(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr);
 void i2c_receive_polling_2bytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr);
+<<<<<<< HEAD
 void i2c_receive_polling_nbytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr);
+=======
+>>>>>>> d2e040181069042bcf15f392293abc47c15eceab
 //void i2c_receive_polling(I2C_Handle_t *pI2CHandle, uint8_t *rxBuf, uint32_t len, uint8_t addr);
 void i2c_disable(I2C_RegDef_t *pI2Cx);
 void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data, uint8_t addr);

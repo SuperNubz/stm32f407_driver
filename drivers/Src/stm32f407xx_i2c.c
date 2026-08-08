@@ -41,8 +41,11 @@ static void start_en(I2C_RegDef_t *pI2C, uint8_t En){
 static void stop_en(I2C_RegDef_t *pI2C, uint8_t En){
 	if (En == ENABLE){
 		pI2C->CR1 |= (1 << I2C_CR1_STOP);
+<<<<<<< HEAD
 	} else {
 		pI2C->CR1 &= ~(1 << I2C_CR1_STOP);
+=======
+>>>>>>> d2e040181069042bcf15f392293abc47c15eceab
 	}
 }
 
@@ -199,7 +202,10 @@ void i2c_receive_polling_2bytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t 
 	uint32_t data;
 	uint32_t data2;
 
+<<<<<<< HEAD
 	// SEND START BIT
+=======
+>>>>>>> d2e040181069042bcf15f392293abc47c15eceab
 	start_en(pI2CHandle->pI2Cx, ENABLE);
 
 	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_SB)));
@@ -232,6 +238,7 @@ void i2c_receive_polling_2bytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t 
 	// READ DATA
 	data = pI2CHandle->pI2Cx->DR;
 	data2 = pI2CHandle->pI2Cx->DR;
+<<<<<<< HEAD
 }
 
 void i2c_receive_polling_nbytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr){
@@ -292,6 +299,9 @@ void i2c_receive_polling_nbytes(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t 
 	data3 = pI2CHandle->pI2Cx->DR;
 
 //	i2c_disable(pI2CHandle->pI2Cx);
+=======
+
+>>>>>>> d2e040181069042bcf15f392293abc47c15eceab
 
 }
 
