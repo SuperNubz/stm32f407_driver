@@ -133,15 +133,21 @@ void i2c_transmit_polling(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *data,
 
 	// Wait until Start condition is generated
 	uint32_t dummyread;
+	len = len + 1;
 
+	// Generate Start Condition
 	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START);
 
+	// Wait until Start Condition is generated
 	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_SB))){}
 
+	// Send Addr + Write
 	pI2CHandle->pI2Cx->DR = (addr << 1);
 
+	// Wait until ADDR is set
 	while(!(pI2CHandle->pI2Cx->SR1 & (1 << I2C_SR1_ADDR)));
 
+	// Clear SR1 and SR2
 	dummyread = pI2CHandle->pI2Cx->SR1;
 	dummyread = pI2CHandle->pI2Cx->SR2;
 
@@ -380,8 +386,6 @@ void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *dat
 	// Generate a Start Condition
 	I2C_Data.SB = (pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START));
 	I2C_Data.i2c.pI2Cx = pI2CHandle->pI2Cx;
-
-//	pI2CHandle->pI2Cx->DR = addr;
 
 }
 

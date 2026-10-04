@@ -107,13 +107,10 @@ int main(void){
 //	i2c_transmit_polling(&I2CPin, strlen((char*)some_data),some_data,addr);
 //	i2c_disable(I2C1);
 	while(1){
-//		i2c_transmit_polling(&I2CPin, strlen((char*)some_data),some_data,addr);
+		i2c_transmit_polling(&I2CPin, strlen((char*)some_data),some_data,addr);
 //		i2c_transmit_interrupt(&I2CPin, strlen((char*)some_data),some_data,addr);
-//		i2c_receive_polling_byte(&I2CPin, 5, addr);
-//		i2c_receive_polling_2bytes(&I2CPin, 5, addr);
-//		i2c_receive_polling_nbytes(&I2CPin, 3, addr);
-//		i2c_receive_polling_2bytes(&I2CPin, 5, addr);
-		i2c_receive_polling(&I2CPin, 5, addr);
+
+//		i2c_receive_polling(&I2CPin, 5, addr);
 		delay_ms(1000);
 	}
 
