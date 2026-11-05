@@ -510,8 +510,8 @@ typedef struct{
 #define I2C_CR2_LAST				12
 #define I2C_CR2_DMAEN				11
 #define I2C_CR2_ITBUFEN				10
-#define I2C_CR2_ITEVEN				9
-#define I2C_CR2_ITEREN				8
+#define I2C_CR2_ITEVTEN				9
+#define I2C_CR2_ITERREN				8
 #define I2C_CR2_FREQ				0
 
 /* I2C STARTUS REGISTER 1 (SR1) */

@@ -18,7 +18,7 @@ typedef struct{
 	uint8_t Duty;							// Fm mode duty cycle
 	uint8_t CCR;							// Clock Control register in Fm/Sm mode (Master Mode)
 	uint8_t TRISE;							// Maximum rise time in Fm/Sm mode (Master Mode)
-
+	uint32_t Speed;
 }I2C_Config_t;
 
 typedef struct{

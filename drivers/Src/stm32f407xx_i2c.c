@@ -65,11 +65,60 @@ static void gen_ack(I2C_RegDef_t *pI2C, uint8_t En){
 //}
 
 
+//void i2c_init(I2C_Handle_t *pI2CHandle){
+//	uint32_t tempCR1 = 0;
+//	uint32_t tempCR2 = 0;
+//	uint32_t tempCCR = 0;
+//	uint32_t tempTRISE = 0;
+//
+//	i2c_periph_clk_en(pI2CHandle->pI2Cx, ENABLE);
+//
+//	if(pI2CHandle->I2CConfig.Mode == I2C_MODE_MASTER){
+//		// Set the Peripheral Input Clk
+//		tempCR2 |= (pI2CHandle->I2CConfig.ClkFreq << I2C_CR2_FREQ );
+//		// Select Mode (Sm/Fm)
+//		tempCCR &= ~(1 << I2C_CCR_FS);
+//		tempCCR &= ~(1 << I2C_CCR_CCR);
+//		if(pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_STANDARD){
+//			tempCCR |= (I2C_MASTERMODE_STANDARD << I2C_CCR_FS);
+//			// Populate Clock Control Register (CCR)
+//			tempCCR |= (pI2CHandle->I2CConfig.CCR << I2C_CCR_CCR);
+//		} else if (pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_FAST){
+//			tempCCR |= (I2C_MASTERMODE_FAST << I2C_CCR_FS);
+//			 // If duty = 0:
+//			// If Duty = 1:
+//			tempCCR |= (pI2CHandle->I2CConfig.Duty << I2C_CCR_DUTY);
+//
+//		}
+//		// Configure Rise Time (TRISE)
+//		tempTRISE |= (pI2CHandle->I2CConfig.TRISE << I2C_TRISE);
+//
+//		// Clear PE and Start Condition bits
+//		tempCR1 &= ~(1 << I2C_CR1_PE);
+//		tempCR1 &= ~(1 << I2C_CR1_START);
+//
+//		// Enable Peripheral
+//		tempCR1 |= (1 << I2C_CR1_PE);
+//	}
+//
+//	// Enable Error Interrupt
+//	tempCR2 |= (1 << I2C_CR2_ITERREN);
+//
+//	pI2CHandle->pI2Cx->CR2 = tempCR2;
+//	pI2CHandle->pI2Cx->CCR = tempCCR;
+//	pI2CHandle->pI2Cx->TRISE = tempTRISE;
+//	pI2CHandle->pI2Cx->CR1 = tempCR1;
+//
+////	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_START);
+//
+//}
+
 void i2c_init(I2C_Handle_t *pI2CHandle){
 	uint32_t tempCR1 = 0;
 	uint32_t tempCR2 = 0;
 	uint32_t tempCCR = 0;
 	uint32_t tempTRISE = 0;
+	uint32_t CCR = 0;
 
 	i2c_periph_clk_en(pI2CHandle->pI2Cx, ENABLE);
 
@@ -81,8 +130,16 @@ void i2c_init(I2C_Handle_t *pI2CHandle){
 		tempCCR &= ~(1 << I2C_CCR_CCR);
 		if(pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_STANDARD){
 			tempCCR |= (I2C_MASTERMODE_STANDARD << I2C_CCR_FS);
+
+			// CCR Auto Calculation depending on SCL Target Speed
+			uint32_t PCLK = pI2CHandle->I2CConfig.ClkFreq * 1000000;
+			uint8_t CCR = PCLK / (2 * pI2CHandle->I2CConfig.Speed);
+			tempCCR = (uint8_t)CCR;
+
 			// Populate Clock Control Register (CCR)
 			tempCCR |= (pI2CHandle->I2CConfig.CCR << I2C_CCR_CCR);
+
+
 		} else if (pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_FAST){
 			tempCCR |= (I2C_MASTERMODE_FAST << I2C_CCR_FS);
 			 // If duty = 0:
@@ -319,21 +376,9 @@ void I2C_IRQInterruptHandling(uint8_t IRQNumber){
 void I2C1_EV_IRQHandler(){
 	uint32_t dummy;
 //	if(I2C_Data.transmit = True){
-//		if((I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_AF))){
-////			I2C_Data.i2c.pI2Cx->CR1  ~(1 << I2C_CR1_PE);
-//			I2C_Data.counter += 1;
-//
-//			if(I2C_Data.counter >= 5){
-//				I2C_Data.i2c.pI2Cx->SR1 &= ~(1U << I2C_SR1_AF);
-//				I2C_Data.i2c.pI2Cx->CR1 |= (1 << I2C_CR1_STOP);
-//			}
-//			return;
-//		}
-
 		if(I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_SB)){
 			dummy = I2C_Data.i2c.pI2Cx->SR1;
 			I2C_Data.i2c.pI2Cx->DR = (I2C_Data.addr << 1);
-//			I2C_Data.counter += 1;
 			return;
 		}
 		else if ((I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_ADDR)) && (I2C_Data.i2c.pI2Cx->SR1 & ~(1 << I2C_SR1_TXE))){
@@ -371,8 +416,6 @@ void I2C1_ER_IRQHandler(void)
 
     I2C_RegDef_t *i2c = I2C_Data.i2c.pI2Cx;
     i2c1_er_last_sr1 = i2c->SR1;
-
-//    I2C_Data.counter++;
 
     if (i2c1_er_last_sr1 & (1U << I2C_SR1_AF)) {
         i2c->SR1 &= ~(1U << I2C_SR1_AF);
