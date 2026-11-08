@@ -55,10 +55,11 @@ void I2C_I2C_Init(void){
 		I2CPin.pI2Cx = I2C1;
 
 		I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
-		I2CPin.I2CConfig.ClkFreq = 42;
+		I2CPin.I2CConfig.ClkFreq = 16;
 		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
-		I2CPin.I2CConfig.CCR = 210;
-		I2CPin.I2CConfig.TRISE = 43;
+//		I2CPin.I2CConfig.CCR = 80;
+		I2CPin.I2CConfig.Speed = 50000;
+		I2CPin.I2CConfig.TRISE = 17;
 		i2c_init(&I2CPin);
 //		i2c_init_basic(&I2CPin);
 }

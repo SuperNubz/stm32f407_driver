@@ -128,11 +128,17 @@ void i2c_init(I2C_Handle_t *pI2CHandle){
 		// Select Mode (Sm/Fm)
 		tempCCR &= ~(1 << I2C_CCR_FS);
 		tempCCR &= ~(1 << I2C_CCR_CCR);
+
+		uint32_t PCLK = pI2CHandle->I2CConfig.ClkFreq * 1000000;
+		uint32_t PCLK_ns = 1000000000 / PCLK;
+		uint32_t MAX_RISE;
+
 		if(pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_STANDARD){
 			tempCCR |= (I2C_MASTERMODE_STANDARD << I2C_CCR_FS);
+			MAX_RISE = 1000;
 
 			// CCR Auto Calculation depending on SCL Target Speed
-			uint32_t PCLK = pI2CHandle->I2CConfig.ClkFreq * 1000000;
+//			uint32_t PCLK = pI2CHandle->I2CConfig.ClkFreq * 1000000;
 			uint8_t CCR = PCLK / (2 * pI2CHandle->I2CConfig.Speed);
 			tempCCR = (uint8_t)CCR;
 
@@ -142,12 +148,33 @@ void i2c_init(I2C_Handle_t *pI2CHandle){
 
 		} else if (pI2CHandle->I2CConfig.MasterMode == I2C_MASTERMODE_FAST){
 			tempCCR |= (I2C_MASTERMODE_FAST << I2C_CCR_FS);
+			MAX_RISE = 300;
 			 // If duty = 0:
+			if(pI2CHandle->I2CConfig.Duty == 0){
+
+			// Thigh/Tlow =  2
+//			uint32_t PCLK = pI2CHandle->I2CConfig.ClkFreq * 1000000;
+			uint8_t CCR = PCLK / (3 * pI2CHandle->I2CConfig.Speed);
+			tempCCR = CCR;
+
+			tempCCR |= (pI2CHandle->pI2Cx->CCR << I2C_CCR_CCR);
+
+			} else if (pI2CHandle->I2CConfig.Duty == 1){ // Thigh/Tlow = 16/9
+			uint32_t PCLK = pI2CHandle->I2CConfig.ClkFreq * 1000000;
+			uint8_t CCR = PCLK / (25  * pI2CHandle->I2CConfig.Speed);
+			tempCCR = CCR;
+
+			tempCCR |= (pI2CHandle->pI2Cx->CCR << I2C_CCR_CCR);
+
+
+			}
 			// If Duty = 1:
 			tempCCR |= (pI2CHandle->I2CConfig.Duty << I2C_CCR_DUTY);
 
 		}
 		// Configure Rise Time (TRISE)
+		uint32_t TRISE = (MAX_RISE / PCLK_ns) + 1;
+
 		tempTRISE |= (pI2CHandle->I2CConfig.TRISE << I2C_TRISE);
 
 		// Clear PE and Start Condition bits

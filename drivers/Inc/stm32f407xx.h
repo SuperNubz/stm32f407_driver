@@ -12,6 +12,12 @@
 #define ENABLE                  1
 #define DISABLE                 0
 
+/* I2C CONSTANTS
+ *
+ */
+#define SM_MAX_RISE_TIME 1000
+#define FM_MAX_RISE_TIME 300
+
 #define FLASH_BASEADDR			0x08000000U
 #define SRAM1_BASEADDR			0x20000000U
 #define SRAM2_BASEADDR			0x2001C000U
