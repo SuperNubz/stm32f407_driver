@@ -12,6 +12,12 @@
 #define ENABLE                  1
 #define DISABLE                 0
 
+/* I2C CONSTANTS
+ *
+ */
+#define SM_MAX_RISE_TIME 1000
+#define FM_MAX_RISE_TIME 300
+
 #define FLASH_BASEADDR			0x08000000U
 #define SRAM1_BASEADDR			0x20000000U
 #define SRAM2_BASEADDR			0x2001C000U
@@ -510,8 +516,8 @@ typedef struct{
 #define I2C_CR2_LAST				12
 #define I2C_CR2_DMAEN				11
 #define I2C_CR2_ITBUFEN				10
-#define I2C_CR2_ITEVEN				9
-#define I2C_CR2_ITEREN				8
+#define I2C_CR2_ITEVTEN				9
+#define I2C_CR2_ITERREN				8
 #define I2C_CR2_FREQ				0
 
 /* I2C STARTUS REGISTER 1 (SR1) */

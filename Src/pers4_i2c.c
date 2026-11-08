@@ -55,10 +55,11 @@ void I2C_I2C_Init(void){
 		I2CPin.pI2Cx = I2C1;
 
 		I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
-		I2CPin.I2CConfig.ClkFreq = 42;
+		I2CPin.I2CConfig.ClkFreq = 16;
 		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
-		I2CPin.I2CConfig.CCR = 210;
-		I2CPin.I2CConfig.TRISE = 43;
+//		I2CPin.I2CConfig.CCR = 80;
+		I2CPin.I2CConfig.Speed = 50000;
+		I2CPin.I2CConfig.TRISE = 17;
 		i2c_init(&I2CPin);
 //		i2c_init_basic(&I2CPin);
 }
@@ -107,28 +108,11 @@ int main(void){
 //	i2c_transmit_polling(&I2CPin, strlen((char*)some_data),some_data,addr);
 //	i2c_disable(I2C1);
 	while(1){
+		i2c_transmit_polling(&I2CPin, strlen((char*)some_data),some_data,addr);
+//		i2c_transmit_interrupt(&I2CPin, strlen((char*)some_data),some_data,addr);
 
-//		i2c_transmit_polling(I2C1, 1, &data, addr);
-//
-//		btnval = GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0);
-//		if(btnval != btnvalcurr){
-//			GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
-//			i2c_transmit_polling(I2C1, 1, &data, addr);
-//		}
-//		btnvalcurr = GPIO_ReadFromInputPin(GPIOA, GPIO_PIN_NO_0);
-
-//		i2c_disable(I2C1);
-
-//		while(GPIO_ReadFromInputPin(GPIOA,GPIO_PIN_NO_0)){
-//		delay_ms(1000);
-//		GPIO_ToggleOutputPin(GPIOD, GPIO_PIN_NO_12);
-
-//		i2c_transmit_polling(&I2CPin, strlen((char*)some_data),some_data,addr);
-		i2c_transmit_interrupt(&I2CPin, strlen((char*)some_data),some_data,addr);
-
-//		i2c_disable(I2C1);
+//		i2c_receive_polling(&I2CPin, 5, addr);
 		delay_ms(1000);
-//		}
 	}
 
 	return 0;
