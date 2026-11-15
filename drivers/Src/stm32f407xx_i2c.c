@@ -275,6 +275,7 @@ void i2c_transmit_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t *dat
 	I2C_Data.addr = addr;
 	I2C_Data.data = data;
 	I2C_Data.transmit = true;
+//	I2C_Data.counter = 0;
 
 	// Enable Interrupt
 	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITEVTEN);
@@ -364,12 +365,15 @@ void i2c_receive_interrupt(I2C_Handle_t *pI2CHandle, uint32_t len, uint8_t addr,
 	I2C_Data.addr = addr;
 	I2C_Data.len = len;
 	I2C_Data.transmit = false;
+	I2C_Data.data = var;
 
 	// Enable IRQInterruptConfig
 	I2C_IRQInterruptConfig(I2C1_EV, ENABLE);
 
-	// Enable Event Interrupt
+	// Enable Event Interrupt, Error Interrupt, and Buffer Interrupt
 	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITEVTEN);
+	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITERREN);
+	pI2CHandle->pI2Cx->CR2 |= (1 << I2C_CR2_ITBUFEN);
 
 	// Generate Start Bit
 	start_en(pI2CHandle->pI2Cx, ENABLE);
@@ -402,7 +406,7 @@ void I2C_IRQInterruptHandling(uint8_t IRQNumber){
 
 void I2C1_EV_IRQHandler(){
 	uint32_t dummy;
-//	if(I2C_Data.transmit = True){
+	if(I2C_Data.transmit == true){
 		if(I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_SB)){
 			dummy = I2C_Data.i2c.pI2Cx->SR1;
 			I2C_Data.i2c.pI2Cx->DR = (I2C_Data.addr << 1);
@@ -426,9 +430,59 @@ void I2C1_EV_IRQHandler(){
 			I2C_Data.i2c.pI2Cx->CR1 |= (1 << I2C_CR1_STOP);
 //			I2C_Data.i2c.pI2Cx->CR1 & ~(1 << I2C_CR1_PE);
 		}
-//	} else {
-//
-//	}
+	} else {
+		if(I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_SB)){
+			/*
+			 * Clear SB = 1 by Readiing SR1 register followed by writing DR register with address
+			*/
+
+			// Read SR1 Register
+			dummy = I2C_Data.i2c.pI2Cx->SR1;
+
+			// Write DR register with target addr
+			I2C_Data.i2c.pI2Cx->DR = (I2C_Data.addr << 1) | 1;
+
+			return;
+		}
+		else if (I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_ADDR)){
+			/*
+			 *  clear ADDR = 1 by reading SR1 register followed by reading SR2
+			 *  */
+			gen_ack(I2C_Data.i2c.pI2Cx, ENABLE);
+			// For 1 byte reception , ACK disable must be performed before clearing the ADDR flag
+			if(I2C_Data.len == 1){
+				// Disable ACK
+				gen_ack(I2C_Data.i2c.pI2Cx, DISABLE);
+			}
+
+			if (I2C_Data.len == 2) {
+				gen_ack(I2C_Data.i2c.pI2Cx, DISABLE);
+				I2C_Data.i2c.pI2Cx->CR1 |= (1 << I2C_CR1_POS);
+			}
+			// Read SR1
+			dummy = I2C_Data.i2c.pI2Cx->SR1;
+
+			// Read SR2
+			dummy = I2C_Data.i2c.pI2Cx->SR2;
+			return;
+		} else if (I2C_Data.len >= 2){
+			if(I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_BTF)){
+				stop_en(I2C_Data.i2c.pI2Cx, ENABLE);
+			}
+			I2C_Data.data[I2C_Data.counter] = I2C_Data.i2c.pI2Cx->DR;
+			I2C_Data.data[I2C_Data.counter++] = I2C_Data.i2c.pI2Cx->DR;
+		} else if ((I2C_Data.i2c.pI2Cx->SR1 & (1 << I2C_SR1_RXNE)) && (I2C_Data.len > 3)){
+			I2C_Data.data[I2C_Data.counter] = I2C_Data.i2c.pI2Cx->DR;
+			I2C_Data.counter++;
+			I2C_Data.len--;
+		} else if(I2C_Data.len == 3){
+			gen_ack(I2C_Data.i2c.pI2Cx, DISABLE);
+			I2C_Data.i2c.pI2Cx->CR2 &= ~(1 << I2C_CR2_ITBUFEN);
+			I2C_Data.data[I2C_Data.counter] = I2C_Data.i2c.pI2Cx->DR;
+			I2C_Data.counter++;
+			I2C_Data.len--;
+		}
+	}
 
 	return;
 }
