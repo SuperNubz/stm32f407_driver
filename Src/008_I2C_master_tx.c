@@ -10,7 +10,7 @@
 /* STM32F407(Master) -> ESP32Devkitv1(slave)
  *
  *  	PB6(SCL)			PIN22(SCL)
- * 		PB7(SDA)			PIN21(SDA)
+ * 		PB9(SDA)			PIN21(SDA)
  *
  */
 
@@ -37,13 +37,22 @@ void I2C_GPIO_Init(void){
 }
 
 void I2C_I2C_Init(void){
+//		I2CPin.pI2Cx = I2C1;
+//		I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
+//		I2CPin.I2CConfig.ClkFreq = 16;
+//		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
+//		I2CPin.I2CConfig.Speed = 100000;
+//		I2CPin.I2CConfig.TRISE = 17;
+
 		I2CPin.pI2Cx = I2C1;
 		I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
 		I2CPin.I2CConfig.ClkFreq = 16;
-		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
-//		I2CPin.I2CConfig.CCR = 80;
-		I2CPin.I2CConfig.Speed = 50000;
-		I2CPin.I2CConfig.TRISE = 17;
+		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_FAST;
+		I2CPin.I2CConfig.Speed = 300000;
+//		I2CPin.I2CConfig.TRISE = 6;
+		I2CPin.I2CConfig.Duty = 0;
+
+
 		i2c_init(&I2CPin);
 }
 
@@ -67,7 +76,7 @@ int main(void){
 	I2C_GPIO_Init();
 	I2C_I2C_Init();
 
-	delay_ms(5000);
+	delay_ms(3000);
 
 	extern volatile uint8_t need_restart;
 	extern I2C_Data_ir I2C_Data;
