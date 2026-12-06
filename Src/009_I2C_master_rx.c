@@ -1,22 +1,19 @@
 /*
- * 009_I2C_master_rx.c
+ * pers4_i2c.c
  *
- *  Created on: Oct 4, 2026
+ *  Created on: May 24, 2026
  *      Author: preus
  */
-
 #include "stm32f407xx.h"
 #include <string.h>
 
-// PA4 - SPI1_NSS
-// PA5 - SPI1_SCK
-// PA6 - SPI1_MISO
-// PA7 - SPI1_MOSI
+/* STM32F407(Master) -> ESP32Devkitv1(slave)
+ *
+ *  	PB6(SCL)			PIN22(SCL)
+ * 		PB9(SDA)			PIN21(SDA)
+ *
+ */
 
-// PB3 - SCLK
-// PB4 - MISO
-// PB5 - MOSi
-// PA15 - NSS
 
 I2C_Handle_t I2CPin;
 
@@ -28,39 +25,83 @@ void I2C_GPIO_Init(void){
 	I2C_GPIO.GPIO_PinConfig.GPIO_PinAltFuncMode = 4;
 	I2C_GPIO.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_OPENDRAIN;
 	I2C_GPIO.GPIO_PinConfig.GPIO_PinSpeed = GPIO_OPSPEED_HIGH;
-	I2C_GPIO.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_PIN_PU;
+//	I2C_GPIO.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_PIN_PU;
 
 	/**************** SCL ****************/
 	I2C_GPIO.GPIO_PinConfig.GPIO_PinNumber = 6;
 	GPIO_Init(&I2C_GPIO);
 
 	/**************** SDA ****************/
-	I2C_GPIO.GPIO_PinConfig.GPIO_PinNumber = 7;
+	I2C_GPIO.GPIO_PinConfig.GPIO_PinNumber = 9;
 	GPIO_Init(&I2C_GPIO);
 }
 
 void I2C_I2C_Init(void){
+//		I2CPin.pI2Cx = I2C1;
+//		I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
+//		I2CPin.I2CConfig.ClkFreq = 16;
+//		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
+//		I2CPin.I2CConfig.Speed = 100000;
+//		I2CPin.I2CConfig.TRISE = 17;
+
 		I2CPin.pI2Cx = I2C1;
 		I2CPin.I2CConfig.Mode = I2C_MODE_MASTER;
-		I2CPin.I2CConfig.ClkFreq = 42;
-		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_STANDARD;
-		I2CPin.I2CConfig.CCR = 210;
-		I2CPin.I2CConfig.TRISE = 43;
+		I2CPin.I2CConfig.ClkFreq = 16;
+		I2CPin.I2CConfig.MasterMode = I2C_MASTERMODE_FAST;
+		I2CPin.I2CConfig.Speed = 300000;
+//		I2CPin.I2CConfig.TRISE = 6;
+		I2CPin.I2CConfig.Duty = 0;
+
+
 		i2c_init(&I2CPin);
+}
+
+void GPIO_I2C_deinit(void){
+	GPIO_Handle_t GPIO_I2C;
+
+	GPIO_I2C.pGPIOx = GPIOB;
+
+	GPIO_DeInit(GPIO_I2C.pGPIOx);
+}
+
+void reset(void){
+	i2c_deinit(&I2CPin);
 }
 
 
 int main(void){
 	uint8_t addr = 0x55;
+	uint8_t data[] = "HELLO!\n";
+//	uint8_t addr = 0x55;
+	uint8_t store[30];
 
 	I2C_GPIO_Init();
 	I2C_I2C_Init();
 
+	delay_ms(3000);
+
+	extern volatile uint8_t need_restart;
+	extern I2C_Data_ir I2C_Data;
+
 	while(1){
-//		ESP32Slave sends "Hello World! from ESP32Slave"
-		i2c_receive_polling(&I2CPin, 28, addr);
-		delay_ms(1000);
+
+		if(need_restart == 1){
+			i2c_bus_recovery(&I2CPin);
+			need_restart = 0;
+			I2C_Data.counter = 0;
+		}
+
+		// Interrupt-based I2C Transmit
+//		i2c_transmit_interrupt(&I2CPin, strlen((char*)data), data, addr);
+//		delay_ms(1000);
+
+
+	//		ESP32Slave sends "Hello World! from ESP32Slave"
+			i2c_receive_polling(&I2CPin, 28, addr, store);
+//			i2c_receive_interrupt(&I2CPin, 28, addr, store);
+			delay_ms(1000);
 	}
+
 
 	return 0;
 }

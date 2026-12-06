@@ -40,6 +40,7 @@ typedef struct{
 	uint8_t STOPF;
 	uint8_t BTF;
 	uint8_t AF;
+	uint8_t COUNTER;
 
 	// for error
 	uint8_t counter;

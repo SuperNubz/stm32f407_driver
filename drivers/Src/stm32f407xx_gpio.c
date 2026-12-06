@@ -420,10 +420,7 @@ void delay_ms(uint32_t millis){
 		SysTick->CSR |= (1 << 0);
 
 		SysTick->RVR = reload;
-		SysTick->CVR |= (1 << 0);		// Clears the field to 0
-
-
-		while(!(SysTick->CSR & (1 << 16)));
+		SysTick->CVR |= (1 << 0);		// Clears the field to 		while(!(SysTick->CSR & (1 << 16)));
 
 		SysTick->CSR &= ~(1<<0);
 	}

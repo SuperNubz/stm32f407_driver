@@ -1,0 +1,136 @@
+/*
+ * stm32f407xx_usart.c
+ *
+ *  Created on: Nov 29, 2026
+ *      Author: preus
+ */
+
+#include "stm32f407xx_usart.h"
+#include <stdint.h>
+#include <math.h>
+
+/*
+ * Sample Transmitter
+ */
+void USART_PeriClkCtrl(USART_RegDef_t *pUSARTx, uint8_t En){
+	if (En == ENABLE){
+		if(pUSARTx == UART4){
+			UART4_PCLK_EN();
+		} else if(pUSARTx == UART5){
+			UART5_PCLK_EN();
+		} else if (pUSARTx == USART1){
+			USART1_PCLK_EN();
+		} else if (pUSARTx == USART2){
+			USART2_PCLK_EN();
+		} else if (pUSARTx == USART3){
+			USART3_PCLK_EN();
+		} else if (pUSARTx == USART6){
+			USART6_PCLK_EN();
+		}
+	} else if (En == DISABLE){
+		if(pUSARTx == UART4){
+			UART4_PCLK_DIS();
+		} else if(pUSARTx == UART5){
+			UART5_PCLK_DIS();
+		} else if (pUSARTx == USART1){
+			USART1_PCLK_DIS();
+		} else if (pUSARTx == USART2){
+			USART2_PCLK_DIS();
+		} else if (pUSARTx == USART3){
+			USART3_PCLK_DIS();
+		} else if (pUSARTx == USART6){
+			USART6_PCLK_DIS();
+		}
+	}
+}
+
+void Sample_Transmit(USART_RegDef_t *pUSARTx){
+	//Enable Peripheral Clock
+	USART_PeriClkCtrl(pUSARTx, ENABLE);
+
+	// Enable the USART by writing a to UE bit in CR1
+	pUSARTx->CR1 |= BIT(USART_CR1_UE);
+
+	// define the word length via the M bit in CR1
+	pUSARTx->CR1 &= ~(1 << USART_CR1_M);
+
+	// program the number of stop bits CR2
+	pUSARTx->CR2 &= ~(1 << USART_CR2_STOP);
+
+	// select the desired baud rate using BRR register
+	pUSARTx->BRR = 0x0683;
+
+	// set the TE bit in USART_CR1 to send an idle frame as first transmission
+	pUSARTx->CR1 |= BIT(USART_CR1_TE);
+
+	while (!(pUSARTx->SR & (1U << USART_SR_TXE))) {
+	    // Wait until transmit data register is empty
+	}
+
+	// write data to send in the DR reg
+	pUSARTx->DR = 0x52;
+
+}
+
+void USART_init(USART_Handle_t *pUSARTHandle){
+	uint32_t tempCR1 = 0;
+	uint32_t tempCR2 = 0;
+	uint32_t tempBRR = 0;
+
+	//Enable Peripheral Clock
+	USART_PeriClkCtrl(pUSARTHandle->pUSARTx, ENABLE);
+
+	// Enable the USART
+	tempCR1 |= BIT(USART_CR1_UE);
+
+	// Define word length
+	if(pUSARTHandle->USARTConfig.USART_WORDLEN == WORDLEN_8){
+		tempCR1 &= ~(1 << USART_CR1_M);
+	} else if (pUSARTHandle->USARTConfig.USART_WORDLEN == WORDLEN_9){
+		tempCR1 |= (1 << USART_CR1_M);
+	}
+
+	// Define Stop Bit
+	tempCR2 |= (pUSARTHandle->USARTConfig.USART_STOP << USART_CR2_STOP);
+
+	// Select the desired baud rate using BRR register
+//	tempBRR |= (pUSARTHandle->USARTConfig.USART_BAUDRATE.DIV_FRACTION << 0);
+//	tempBRR |= (pUSARTHandle->USARTConfig.USART_BAUDRATE.DIV_MANTISSA << 4);
+//	tempBRR = pUSARTHandle->USARTConfig.USART_BAUDRATE;
+
+	uint16_t mantissa;
+	uint32_t div;
+	uint32_t div2;
+
+	uint32_t temp;
+	temp = (((pUSARTHandle->USARTConfig.Pclk * 1000000) * 100) / (16 * pUSARTHandle->USARTConfig.USART_BAUDRATE)) ;
+	mantissa = temp / 100;
+
+	div = (((temp % 100) * 16) + 50) / 100;
+
+	tempBRR |= (mantissa << USART_BRR_DIV_MANTISSA);
+	tempBRR |= (div << USART_BRR_DIV_FRACTION);
+	pUSARTHandle->pUSARTx->BRR = tempBRR;
+
+
+
+	pUSARTHandle->pUSARTx->BRR = tempBRR;
+	pUSARTHandle->pUSARTx->CR2 = tempCR2;
+	pUSARTHandle->pUSARTx->CR1 = tempCR1;
+
+}
+
+void USART_transmit_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data)
+{
+	// set the TE bit in USART_CR1 to send an idle frame as first transmission
+	pUSARTx->CR1 |= BIT(USART_CR1_TE);
+
+	for(int i = 0; i <= len; i++){
+		pUSARTx->DR = data[i];
+		while(!(pUSARTx->SR &= (1 << USART_SR_TXE)));
+	}
+
+	while(!(pUSARTx->SR &= (1 << USART_SR_TC)));
+
+
+}
