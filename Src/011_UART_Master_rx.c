@@ -41,6 +41,7 @@ int main(void){
 
 	UART_GPIO_Init();
 	USART_USART_Init();
+	SysTick_Init();
 
 	uint8_t data[] = "HELLO";
 	uint8_t rec[1];
@@ -54,8 +55,6 @@ int main(void){
 //		Sample_Receive(UART4, rec);
 //		delay_ms(500);
 		USART_transmit_polling(UART4, sizeof(data), data);
-
-//		Delay doesnt work when using UART. Why?
 		delay_ms(2000);
 	}
 

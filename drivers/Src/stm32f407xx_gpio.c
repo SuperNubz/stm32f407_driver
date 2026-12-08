@@ -396,6 +396,13 @@ void GPIO_IRQHandling(uint8_t PinNumber){
 
 }
 
+void SysTick_Init(void){
+	uint32_t clk = 16000000;
+	SysTick->RVR = (clk / 1000) - 1;
+	SysTick->CVR = 0;
+	SysTick->CSR = (1 << 2);
+}
+
 /*
  * [func]					-	delay_ms
  *
@@ -409,21 +416,33 @@ void GPIO_IRQHandling(uint8_t PinNumber){
  * [note]
  *
  */
-void delay_ms(uint32_t millis){
+//void delay_ms(uint32_t millis){
+//
+//
+//	for(uint32_t i = 0; i < millis; i++){
+//		uint32_t clk = 16000000;
+//		uint32_t reload = (clk / 1000) - 1;
+//
+//		SysTick->CSR |= (1 << 2);	// Selects the processor clock
+//		SysTick->CSR |= (1 << 0);
+//
+//		SysTick->RVR = reload;
+//		SysTick->CVR |= (1 << 0);		// Clears the field to 		while(!(SysTick->CSR & (1 << 16)));
+//
+//		SysTick->CSR &= ~(1<<0);
+//	}
+//}
+void delay_ms(uint32_t millis)
+{
+    for(uint32_t i = 0; i < millis; i++)
+    {
+        SysTick->CVR = 0;
+        SysTick->CSR |= (1 << 0);
 
+        while(!(SysTick->CSR & (1 << 16)));
 
-	for(uint32_t i = 0; i < millis; i++){
-		uint32_t clk = 16000000;
-		uint32_t reload = (clk / 1000) - 1;
-
-		SysTick->CSR |= (1 << 2);	// Selects the processor clock
-		SysTick->CSR |= (1 << 0);
-
-		SysTick->RVR = reload;
-		SysTick->CVR |= (1 << 0);		// Clears the field to 		while(!(SysTick->CSR & (1 << 16)));
-
-		SysTick->CSR &= ~(1<<0);
-	}
+        SysTick->CSR &= ~(1 << 0);
+    }
 }
 
 /*
