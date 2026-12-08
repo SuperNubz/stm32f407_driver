@@ -48,6 +48,8 @@ typedef enum{
 void Sample_Transmit();
 void USART_init(USART_Handle_t *pUSARTHandle);
 void USART_transmit_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data);
+void USART_receive_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data);
+void Sample_Receive(USART_RegDef_t *pUSARTx, uint8_t *data);
 
 
 #endif /* STM32F407XX_USART_H_ */

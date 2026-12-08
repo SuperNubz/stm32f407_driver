@@ -122,15 +122,47 @@ void USART_init(USART_Handle_t *pUSARTHandle){
 
 void USART_transmit_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data)
 {
+
+	uint32_t dummy;
+
 	// set the TE bit in USART_CR1 to send an idle frame as first transmission
 	pUSARTx->CR1 |= BIT(USART_CR1_TE);
 
-	for(int i = 0; i <= len; i++){
+	for(int i = 0; i < len; i++){
+		while(!(pUSARTx->SR & (1 << USART_SR_TXE)));
 		pUSARTx->DR = data[i];
-		while(!(pUSARTx->SR &= (1 << USART_SR_TXE)));
 	}
 
-	while(!(pUSARTx->SR &= (1 << USART_SR_TC)));
+	// Wait until TC = 1 which indicates that the transmission of the last
+	// frame is complete.
+	while(!(pUSARTx->SR & (1 << USART_SR_TC)));
 
+	// Clear the TC bit
+	dummy = pUSARTx->SR;
+//	pUSARTx->DR = 0;
+	//
+}
+
+void USART_receive_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data){
+	// Enable the USART by writing the UE bit
+}
+
+void Sample_Receive(USART_RegDef_t *pUSARTx, uint8_t *data){
+	// Enable the USART by writing the UE bit in USART_CR1 register to 1.
+	pUSARTx->CR1 |= (1 << USART_CR1_UE);
+
+	// Program the M bit in USART_CR1 to 8 bit
+	pUSARTx->CR1 &= ~(1 << USART_CR1_M);
+
+	// Program the number of stop bits in USART_CR2
+	pUSARTx->CR2 &= ~(1 << USART_CR2_STOP);
+
+	// Select the desired baud rate using the baud rate register USART_BRR
+	pUSARTx->BRR = 0x0683;
+
+	// Set the Re bit USART_CR1. This enables the receiver which begins searching for a start bit.
+	pUSARTx->CR1 |= (1 << USART_CR1_RE);
+
+	*data = (uint8_t)pUSARTx->DR;
 
 }
