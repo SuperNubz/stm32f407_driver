@@ -143,8 +143,20 @@ void USART_transmit_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data
 	//
 }
 
+USART_Data usart;
+
+void USART_transmit_interrupt(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data){
+
+}
+
 void USART_receive_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data){
-	// Enable the USART by writing the UE bit
+	pUSARTx->CR1 |= (1 << USART_CR1_RE);
+
+	for(int i = 0; i < len; i++){
+		while(!(pUSARTx->SR & (1 << USART_SR_RXNE))){}
+		data[i] = pUSARTx->DR;
+	}
+
 }
 
 void Sample_Receive(USART_RegDef_t *pUSARTx, uint8_t *data){
@@ -164,5 +176,4 @@ void Sample_Receive(USART_RegDef_t *pUSARTx, uint8_t *data){
 	pUSARTx->CR1 |= (1 << USART_CR1_RE);
 
 	*data = (uint8_t)pUSARTx->DR;
-
 }

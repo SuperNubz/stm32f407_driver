@@ -44,12 +44,13 @@ int main(void){
 	SysTick_Init();
 
 	uint8_t data[] = "HELLO";
-	uint8_t rec[1];
+	uint8_t rec[8];
 
 	delay_ms(2000);
 
 	while(1){
-		Sample_Receive(UART4, rec);
+//		Sample_Receive(UART4, rec);
+		USART_receive_polling(UART4, sizeof(rec), rec);
 		delay_ms(500);
 		USART_transmit_polling(UART4, sizeof(rec), rec);
 		delay_ms(500);

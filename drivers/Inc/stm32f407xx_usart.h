@@ -12,6 +12,12 @@
 #define STM32F407XX_USART_H_
 
 typedef struct{
+	USART_RegDef_t *pUSARTx;
+	uint32_t len;
+	uint8_t *data;
+} USART_Data;
+
+typedef struct{
 	uint16_t DIV_MANTISSA;
 	uint8_t DIV_FRACTION;
 } USART_BRR;
