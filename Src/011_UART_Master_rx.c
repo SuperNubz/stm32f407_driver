@@ -49,13 +49,10 @@ int main(void){
 	delay_ms(2000);
 
 	while(1){
-//		Sample_Transmit(UART4);
-//		USART_transmit_polling(UART4, 5, data);
-//		if(rec)
-//		Sample_Receive(UART4, rec);
-//		delay_ms(500);
-		USART_transmit_polling(UART4, sizeof(data), data);
-		delay_ms(2000);
+		Sample_Receive(UART4, rec);
+		delay_ms(500);
+		USART_transmit_polling(UART4, sizeof(rec), rec);
+		delay_ms(500);
 	}
 
 	return 0;
