@@ -51,7 +51,6 @@ int main(void){
 	while(1){
 //		Sample_Receive(UART4, rec);
 		USART_receive_polling(UART4, sizeof(rec), rec);
-		delay_ms(500);
 		USART_transmit_polling(UART4, sizeof(rec), rec);
 		delay_ms(500);
 	}
