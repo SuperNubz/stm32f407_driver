@@ -11,10 +11,14 @@
 #ifndef STM32F407XX_USART_H_
 #define STM32F407XX_USART_H_
 
+#define IRQ_UART4 52
+#define IRQ_UART5 53
+
 typedef struct{
 	USART_RegDef_t *pUSARTx;
 	uint32_t len;
 	uint8_t *data;
+	bool transmit;
 } USART_Data;
 
 typedef struct{
@@ -54,7 +58,9 @@ typedef enum{
 void Sample_Transmit();
 void USART_init(USART_Handle_t *pUSARTHandle);
 void USART_transmit_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data);
+void USART_transmit_interrupt(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data);
 void USART_receive_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data);
+void UART_IRQConfig(uint8_t IRQNumber, uint8_t En);
 void Sample_Receive(USART_RegDef_t *pUSARTx, uint8_t *data);
 
 

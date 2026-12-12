@@ -145,7 +145,44 @@ void USART_transmit_polling(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data
 
 USART_Data usart;
 
+void UART_IRQConfig(uint8_t IRQNumber, uint8_t En){
+	uint8_t number;
+	uint8_t pos;
+
+	pos = IRQNumber / 32;
+	number = IRQNumber % 32;
+
+	if(En == ENABLE){
+	NVIC_ISER->ISER[pos] |= (1 << number);
+	}
+	else if (En == DISABLE){
+	NVIC_ISER->ISER[pos] &= ~(1 << number);
+	}
+
+}
+
 void USART_transmit_interrupt(USART_RegDef_t *pUSARTx, uint32_t len, uint8_t *data){
+
+	uint32_t tempCR1 = 0;
+
+	if(usart.len <= 0){
+		UART_IRQConfig(IRQ_UART4, ENABLE);
+		usart.len = len;
+		usart.data = data;
+		usart.transmit = true;
+	}
+
+
+
+	// Enable TXE, TCIE,
+	tempCR1 |= (1 << USART_CR1_TXEIE);
+//	tempCR1 |= (1 << USART_CR1_TCIE);
+
+	tempCR1 |= (1 << USART_CR1_TE);
+	pUSARTx->CR1 |= tempCR1;
+//	usart.pUSARTx->CR1 |= (1 << USART_CR1_TE);
+	usart.pUSARTx = pUSARTx;
+
 
 }
 
@@ -176,4 +213,20 @@ void Sample_Receive(USART_RegDef_t *pUSARTx, uint8_t *data){
 	pUSARTx->CR1 |= (1 << USART_CR1_RE);
 
 	*data = (uint8_t)pUSARTx->DR;
+}
+
+void UART4_IRQHandler(){
+	if(usart.transmit == true){
+		if((usart.pUSARTx->SR & (1 << USART_SR_TXE)) && usart.len > 0){
+			usart.pUSARTx->DR = *(usart.data);
+			usart.len--;
+			usart.data++;
+
+		} else if ((usart.len == 0) && (usart.pUSARTx->SR & (1 << USART_SR_TC))){
+			UART_IRQConfig(IRQ_UART4, DISABLE);
+			usart.pUSARTx->CR1 &= ~(1 << USART_CR1_TXEIE);
+			usart.pUSARTx->CR1 &= ~(1 << USART_CR1_TE);
+			usart.transmit = false;
+		}
+	}
 }
